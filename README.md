@@ -1,11 +1,11 @@
 # Coral Sound Production
 ## path structure
-Coral_Sound_Production/
-├── README.md
-├── pics/
-│   └── duncan_exp_design.jpeg
-└── data/
-    └── sound_production.xlsx
+Coral_Sound_Production/  
+├── README.md  
+├── pics/  
+│   └── duncan_exp_design.jpeg  
+└── data/  
+    └── sound_production.xlsx  
 
 ## Introduction
 A coral is a sessile cnidarian that lives in symbiosis with microalgae, known as zooxanthellae, and a complex microbiome, collectively referred to as the coral holobiont. Especially in tropical regions, stony corals form extensive reef systems that provide a vital habitat for a wide variety of species. Although corals are sessile organisms, mechanisms of non-contact communication are known to exist. These mechanisms include chemical signaling and those mediated by the reflection of light from neighboring corals. In the field of bioacoustics, it is well known that healthy and degraded reefs differ acoustically and that coral larvae are attracted to low-frequency sounds typical of healthy reefs. These findings suggest that sound has a certain effect on corals, raising the question of whether corals not only respond to sound but may even be capable of producing sound themselves.  
@@ -29,6 +29,96 @@ To investigate the potential for sound production in corals, fragments of three 
 ## Introduction to acoustic analysis
 To analyze audio data, you need to understand the basic properties of sound waves, digital conversion, and audio data processing. In this section, I summarize these topics based on Valerio Velardo’s [AudioSignalProcessingForML](https://github.com/musikalkemist/AudioSignalProcessingForML.git) project.  
 
-## Analysis of coral sound data 
+### What is sound?
+* sound is produced by vibration
+* oscillation that travels through a medium 
+* the medium gets deformed &rarr; travel of energie not medium
+* a sound wave is the (a-)periodic (de-)compression of medium 
+* a sound wave can described mainly with amplitude and frequency 
 
+### Period, Frequency, Amplitude, Phase?
+* Period: Amount of time between two wave peaks or dips
+* Frequency: amount of peaks or dips by a second (inverse of the period)
+* amplitude: value of wave peak or dip 
+* phase: position of a wave at a given time
+
+<p align="left">
+  <img src="pics/amplitude_period.png" width="45%" />
+  <img src="pics/phase.png" width="22.2%" /> 
+</p>
+
+### Power, Intensity & Loudness
+* sound power: energy per unit of time emitted by a sound source in all directions in *Watt* (W)
+* sound intensity: sound power per unit area (W/m²) 
+* threshold of human hearing (TOH): 10⁻¹² W/m²
+* intensity level on logarithmic scale &rarr; ratio between two intensity levels (reference mostly TOH) in *decibels* (dB)
+* Loudness: Subjective perception of sound intensity based on duration & frequency of a sound in *phons*
+
+<p align="left">
+  <img src="pics/intensity_level.png" width="500">
+</p>
+Müller, FMP, Springer 2015
+
+### Audio Signal Processing
+* converting analog to digital signal (ADC) &rarr; **Sampling** and **Quantization** &rarr; **Pulse-code modulation**
+
+#### Pulse-code Modulation
+* Sampling: samples of amplitude values for a given time (discrete instead of continuously)
+* more samples = higher resolution
+* sample rate (sr): amount of samples per second in Hz
+* Nyquist frequency (fN): upper sound frequency possible is half the sample rate (sr/2) &rarr; **Aliasing**
+* Quantization: resolution of amplitude values (discrete instead of continuously) &rarr; number of bits 
+* dynamic range: difference between highest and smallest amplitude value possible &rarr; loudness range 
+
+<p align="left">
+  <img src="pics/sampling.png" width="45%" />
+  <img src="pics/quantization.png" width="25.7%" /> 
+</p>
+
+#### Audio Features: Signal domains
+* Time domain: Information of amplitude by a given time (direct audio signal)
+* Frequency domain: Information of different frequencies of a sound after Fourier transformation
+* combining of frequency and time possible (spectrogram)
+
+#### Extract Time-domain features
+* Framing: building frames of overlapping sound samples &rarr; audio chunks
+* typical values for a frame: 256 - 8192 samples
+* Duration of a frame: $d_f = \frac{1}{s_r} \cdot K$ (inverse of sample rate $s_r$ multiplied with frame size K)
+* kind of aggregating snapshots (using fitting metrics)
+
+#### Extract Frequency-domain features
+* Fourier transform 
+* investigating components of frequencies of a given sound (magnitude)
+* **Spectral leakage**: discontinuities in period on the ends of a sound signal (not integer value for period)
+    * leads to peaks in high frequency domains even when those frequencies are not in the sound signal
+    * **Windowing**: Apply a window function to each frame to clear discontinuities and generates periodic signal
+    * often used: *Hann window*
+* windowing leads to signal loss on the ends of a frame
+* solution: **overlapping frames** by a selected **hop length**
+
+<p align="left">
+  <img src="pics/hop_length.png" width="300" height = "400">
+</p>
+
+#### Time-domain metrics
+* **Amplitude envelope (AE)**
+    * maximal amplitude $AE$ of all samples in a frame $t$ for all frames
+    * gives an idea of loudness
+    * sensitive to outliers
+* **Root-mean-square energy (RMS)**
+    * root mean square of all samples in a frame
+    * sum of energy for all samples in frame t, apply a mean value and square-root them
+    * less sensitive to outliers
+* **Zero-crossing rate (ZCR)**
+    * number of times a signal crosses the x-axis
+
+### Fourier Transform
+* Decompose a complex sound into its frequency components
+* from time to frequency domain
+* idea: compare a signal with sinus curves of various frequencies
+* comparison gives a magnitude level that indicates the similarity of a frequency in the complex signal
+* magnitude is the area between two waves &rarr; bigger area = bigger magnitude 
+* need to optimize the phase for comparison to get the biggest area possible &rarr; phase which maximizes the area
+
+## Analysis of coral sound data 
 ## Software
