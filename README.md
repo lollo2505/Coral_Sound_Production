@@ -120,5 +120,48 @@ Müller, FMP, Springer 2015
 * magnitude is the area between two waves &rarr; bigger area = bigger magnitude 
 * need to optimize the phase for comparison to get the biggest area possible &rarr; phase which maximizes the area
 
+#### Discrete Fourier Transform
+* Type of Fourier transform used in digital audio analysis
+* Fourier Transformation is defined for continuos values but amplitude and time values are discrete values in audio processing
+* discrete values have to be summed up instead of integrating them 
+* assumption: time and frequency are not infinite values
+* the number of considered frequencies should be the same as the considered samples
+    * invertible transformation from time domain to frequency and frequency to time 
+    * computational efficient
+    &rarr; keeps transformation complete and invertible 
+* by plotting the Fourier Transform, you can see symmetry on the two sides of the frequency range &rarr; redundant
+    * only consider the first half based on Nyquist frequency
+* Discrete Fourier Transform is computationally expensive &rarr; Fast Fourier Transform is a more efficient variant 
+
+<p align="left">
+  <img src="pics/DFT_basic_plot.png" width="600" height = "300">
+</p>
+
+#### Short-Time Fourier Transform
+* Due to the Discrete Fourier Transform, you loose information about the time domain
+* Intuition: Using small segments of the audio and perform a Discrete Fourier Transform
+* window size: number of samples to apply a window function
+* frame size: number of samples to consider at 1 time point
+* most of the time: $window\, size = frame\, size$
+* hop size: number of samples to hop between frames 
+* Outputs: 
+
+| DFT | STFT |
+|:---:|:----:|
+| vector of frequency bins | matrix of frequency bins and frames |
+
+* number of frequency bins: $frequency\, bins = \frac{frame\, size}{2} + 1$
+* number of frames: $\frac{samples - frame\, size}{hop\, size} +1$
+* range of frequency is between 0 and Nyquist frequency
+* frame size &rarr; how many audio chunks ($2^x$)
+    * large frame size: high frequency resolution, low time resolution
+    * other way around with small frame size 
+* hop size &rarr; number of samples skipping to the next frame ($2^x < frame\, size$)
+* Windowing function &rarr; modulating discontinuities (most of the time *Hann* window)
+* with the STFT matrix, you can visualize spectrograms &rarr; frequencies with magnitude over time
+
+### Frequency-Domain Audio Features
+
+
 ## Analysis of coral sound data 
 ## Software
