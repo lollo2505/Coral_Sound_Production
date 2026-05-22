@@ -1,12 +1,13 @@
 # Coral Sound Production
 ## path structure
+```text
 Coral_Sound_Production/  
 ├── README.md  
 ├── pics/  
 │   └── duncan_exp_design.jpeg  
 └── data/  
     └── sound_production.xlsx  
-
+```
 ## Introduction
 A coral is a sessile cnidarian that lives in symbiosis with microalgae, known as zooxanthellae, and a complex microbiome, collectively referred to as the coral holobiont. Especially in tropical regions, stony corals form extensive reef systems that provide a vital habitat for a wide variety of species. Although corals are sessile organisms, mechanisms of non-contact communication are known to exist. These mechanisms include chemical signaling and those mediated by the reflection of light from neighboring corals. In the field of bioacoustics, it is well known that healthy and degraded reefs differ acoustically and that coral larvae are attracted to low-frequency sounds typical of healthy reefs. These findings suggest that sound has a certain effect on corals, raising the question of whether corals not only respond to sound but may even be capable of producing sound themselves.  
 ## Experimental Design 
@@ -161,7 +162,22 @@ Müller, FMP, Springer 2015
 * with the STFT matrix, you can visualize spectrograms &rarr; frequencies with magnitude over time
 
 ### Frequency-Domain Audio Features
+### Welch's Power Spectral Density (PSD)
+### Butterworth Filter
+### Hilbert transform & GCC-PHAT
 
 
 ## Analysis of coral sound data 
+### Workflow
+<p align="left">
+  <img src="pics/workflow.png" width="600" height = "400">
+</p>
+
+### Filtering Background Noise
+To analyze coral sound data, ambient noise must be filtered out. Therefore, audio files from dead corals and the blind controls can be used to determine the noise frequencies. After exporting the general metadata for each WAV file, the WAV files must be calibrated to the actual sound pressure in µPa. After calibration, the PSD can be calculated using Welch’s method to identify relevant frequencies in the control files. These frequency bands can later be used to filter out noise from the actual coral sound data. 
+
+### Sound Detection
+To filter out ambient noise, a Butterworth signal filter can be applied to the actual coral sound data after the hydrophones have been calibrated. Subsequently, a high-resolution amplitude envelope can be determined using the Hilbert transform to identify pulses in the coral sound files. Next, a time-delay analysis is required to compare the two hydrophones for each coral sound file and identify consistent pulses originating from the coral, using generalized cross-correlation with phase transformation (GCC-PHAT). 
+
+### Statistical Analysis
 ## Software
