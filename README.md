@@ -170,7 +170,7 @@ Müller, FMP, Springer 2015
 ## Analysis of coral sound data 
 ### Workflow
 <p align="left">
-  <img src="pics/workflow.png" width="600" height = "400">
+  <img src="pics/workflow.png" width="800" height = "540">
 </p>
 
 ### Filtering Background Noise
