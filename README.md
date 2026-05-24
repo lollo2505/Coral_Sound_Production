@@ -181,3 +181,10 @@ To filter out ambient noise, a Butterworth signal filter can be applied to the a
 
 ### Statistical Analysis
 ## Software
+| Software | Version | Reference |
+|:--------:|:-------:|:---------:|
+| Python | 3.12.6 | https://www.python.org/ |
+| numpy | 2.1.3 | https://numpy.org |
+| soundfile | 0.13.1 | https://github.com/bastibe/python-soundfile | 
+| matplotlib | 3.9.2 | https://matplotlib.org | 
+| librosa | 0.11.0 | https://librosa.org | 
