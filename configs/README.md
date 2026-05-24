@@ -1,0 +1,14 @@
+# Configuration files
+Some scripts in Coral Audio Analysis require a configuration file. You will find a corresponding configuration file for each of these scripts in this directory. For information on how to run these scripts, see the [scripts/](../scripts/) directory.  
+
+| script | config | usage |
+|:------:|:------:|:-----:|
+| cut.py | cut_config.yaml | generate smaller segments of an large audio file |
+
+| config arguments | data type | description |
+|:----------------:|:---------:|:-----------:|
+| indir | string | path to an audio file |
+| wav | string | name of an audio file |
+| start | integer | seconds at the beginning of an audio file |
+| stop | integer | seconds at the end of an audio file |
+| window | integer | window size of an audio file in seconds | 
