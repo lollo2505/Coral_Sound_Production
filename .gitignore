@@ -5,3 +5,4 @@ venv/
 .vscode/SS
 AudioSignalProcessingForML/
 data/blank_snippets/
+.ipynb
