@@ -1,8 +1,8 @@
 .ipynb_checkpoints/
-.pyc
+*.pyc
 venv/
 .env/
 .vscode/SS
 AudioSignalProcessingForML/
 data/blank_snippets/
-.ipynb
+*.ipynb
