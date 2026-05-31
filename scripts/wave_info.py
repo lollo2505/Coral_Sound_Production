@@ -5,16 +5,6 @@ from pathlib import Path # working with file paths
 import argparse # command line arguments
 import json # export dictionaries
 
-###############################################
-# Command line arguments and Output directory #
-###############################################
-parser = argparse.ArgumentParser()
-parser.add_argument("filepath", type = Path, help="Input WAV file")
-parser.add_argument("--outdir", type= Path, default=Path.cwd(), help= "Output directory")
-args = parser.parse_args()
-
-args.outdir.mkdir(parents = True, exist_ok = True)
-
 #############
 # functions #
 #############
@@ -57,27 +47,39 @@ def wave_plot(soundfile: np.ndarray, sample_rate: int):
     plt.xlabel("time (s)")
     plt.ylabel("Amplitude (not calibrated)")
 
-#################
-# Run functions #
-#################
+def main():
+    ###############################################
+    # Command line arguments and Output directory #
+    ###############################################
+    parser = argparse.ArgumentParser()
+    parser.add_argument("filepath", type = Path, help="Input WAV file")
+    parser.add_argument("--outdir", type= Path, default=Path.cwd(), help= "Output directory")
+    args = parser.parse_args()
 
-# metadata on terminal 
-info = wav_info(args.filepath)
-print(info)
+    args.outdir.mkdir(parents = True, exist_ok = True)
+    #################
+    # Run functions #
+    #################
 
-# extract base name of file for better named output files
-name_list = info["name"].split(".")
-name_base = name_list[0] + "." + name_list[1]
+    # metadata on terminal 
+    info = wav_info(args.filepath)
+    print(info)
 
-# export metadata 
-with open(args.outdir / f"{name_base}_info.json", "w") as f:
-    json.dump(info, f, indent=4)
+    # extract base name of file for better named output files
+    name_list = info["name"].split(".")
+    name_base = name_list[0] + "." + name_list[1]
 
-# read in .wav file 
-data, sr = sf.read(args.filepath) 
+    # export metadata 
+    with open(args.outdir / f"{name_base}_info.json", "w") as f:
+        json.dump(info, f, indent=4)
 
-# export wave plot
-wave_plot(data, sr)
-plt.savefig(args.outdir / f"{name_base}_waveplot.svg")
-plt.show()
+    # read in .wav file 
+    data, sr = sf.read(args.filepath) 
 
+    # export wave plot
+    wave_plot(data, sr)
+    plt.savefig(args.outdir / f"{name_base}_waveplot.svg")
+    plt.show()
+
+if __name__ == "__main__":
+    main()
