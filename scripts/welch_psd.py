@@ -1,6 +1,11 @@
-import soundfile as sf
-import numpy as np
+import soundfile as sf # read in .wav files
+import numpy as np # vector/matrix calculation
 from scipy.signal import welch
+import matplotlib.pyplot as plt # basic plots
+import matplotlib.pyplot as plt # basic plots
+from pathlib import Path # working with file paths
+import argparse # command line arguments
+import yaml # import config files
 
 def welch_PSD(data: np.ndarray, sr: int, ws: float = 1.0, overlap: float = 0.5):
     """
@@ -71,3 +76,103 @@ def welch_PSD_segments(data: np.ndarray, sr: int, ws: float = 1.0, overlap: floa
     psd_dB_array = np.array(psd_dB_list)
 
     return freq, psd_array, psd_dB_array
+
+def PSD_plot(psd_result: np.ndarray, freq: np.ndarray):
+    """Build a periodogram of PSD
+
+    Parameters:
+    -----------
+    psd_result: dB-scaled PSD result as numpy array after using welch_PSD() or welch_PSD_segments()
+    freq: frequency values as numpy array after PSD calculation
+    """
+    segments = psd_result.ndim > 1
+
+    if segments == True:
+        psd_result = np.median(psd_result, axis=0)
+    
+    if psd_result.size > 100000:
+        steps = psd_result.size // 100000
+        psd_result = psd_result[::steps]
+        freq = freq[::steps]
+
+    
+    plt.figure(figsize=(15, 10))
+    plt.plot(freq, psd_result)
+    plt.xlabel("Frequency (Hz)")
+    plt.ylabel("PSD (dB)")
+    plt.xticks(np.arange(0,freq.max(), 5000))
+    plt.yticks(np.arange(int(psd_result.min()), int(psd_result.max()), 2))
+    if segments == True:
+        plt.title("Median PSD over all segments")
+    else:
+        plt.title("PSD of the audio file")
+
+def main():
+    ###############################################
+    # Command line arguments and Output directory #
+    ###############################################
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", type = str, required=True)
+    args = parser.parse_args()
+
+    #################
+    # import config #
+    #################
+    with open(args.config, "r", encoding="utf-8") as file:
+        config = yaml.safe_load(file)
+
+    # output folder
+    out = Path(config["output"]["outdir"])
+    out.mkdir(parents = True, exist_ok = True)
+
+    #####################
+    # read in .wav file #
+    #####################
+
+    # restructuring path to wav file
+    path = config["input"]["indir"]
+    wav = config["input"]["wav"]
+    full_path = Path(path) / wav
+
+    # read in .wav file 
+    data, sr = sf.read(full_path) 
+
+    #################
+    # Run functions #
+    #################
+
+    # calculate Welch's PSD
+    
+    if config["input"]["seg_duration"] is None:
+        freq, psd, psd_dB = welch_PSD(data= data, 
+                                     sr = sr, 
+                                     ws = config["input"]["ws"], 
+                                     overlap = config["input"]["overlap"])
+    
+    elif config["input"]["seg_duration"] > 0: 
+        freq, psd, psd_dB = welch_PSD_segments(data= data, 
+                                            sr = sr, 
+                                            ws = config["input"]["ws"], 
+                                            overlap = config["input"]["overlap"],
+                                            seg_duration = config["input"]["seg_duration"])
+    else:
+        print("Error: seg_duration is not a number")
+
+    name_list = full_path.name.split(".")
+    name_base = name_list[0] + "." + name_list[1]
+
+    # export results as numpy arrays
+
+    np.savez(out / f"{name_base}_psd.npz",
+    freq=freq,
+    psd=psd,
+    psd_db=psd_dB
+    )
+    
+    # export PSD plot
+    PSD_plot(psd_dB, freq)
+    plt.savefig(out / f"{name_base}_periodogram.svg")
+    plt.show()
+    
+if __name__ == "__main__":
+    main()
