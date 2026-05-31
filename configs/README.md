@@ -11,4 +11,6 @@ Some scripts in Coral Audio Analysis require a configuration file. You will find
 | wav | string | name of an audio file |
 | start | integer | seconds at the beginning of an audio file |
 | stop | integer | seconds at the end of an audio file |
-| window | integer | window size of an audio file in seconds | 
+| window, ws | integer, float | window size of an audio file in seconds | 
+| overlap | float | percentage of overlapping windows between 0 and 1 |
+| seg_duration | float | duration of an audio file segment in seconds | 

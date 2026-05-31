@@ -25,3 +25,11 @@ python3 calibration.py path/to/audio.wav --dB value [--outdir output/directory]
 ```
 * **--dB** &rarr; calibration value of the hydrophone as a float value
 * **--outdir** &rarr; optional output directory for calibrated audio file 
+
+## Calculation of the Welch Power Spectral Density
+The Welch PSD is a spectral analysis method used to identify dominant frequencies in an audio signal against a background of noise. The script **welch_PSD.py** calculates the PSD based on a calibrated audio signal or n segments of a calibrated long audio signal, and then determines the median for each segment. The script exports the calculation results as Numpy arrays (frequency values, PSD values, PSD values in dB scales) as well as a peridogram of the PSD calculation. It is necessary to specify a configuration file (see [configs/](../configs/)). You can run the script with the following command: 
+
+```bash
+python3 welch_PSD.py --config path/to/psd_config.yaml
+```
+* **--config** &rarr; configuration file

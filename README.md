@@ -98,7 +98,7 @@ Müller, FMP, Springer 2015
 * solution: **overlapping frames** by a selected **hop length**
 
 <p align="left">
-  <img src="pics/hop_length.png" width="300" height = "400">
+  <img src="pics/hop_length.png" width="300" height = "300">
 </p>
 
 #### Time-domain metrics
@@ -188,3 +188,4 @@ To filter out ambient noise, a Butterworth signal filter can be applied to the a
 | soundfile | 0.13.1 | https://github.com/bastibe/python-soundfile | 
 | matplotlib | 3.9.2 | https://matplotlib.org | 
 | librosa | 0.11.0 | https://librosa.org | 
+| scipy | 1.17.1 | https://scipy.org/ |
