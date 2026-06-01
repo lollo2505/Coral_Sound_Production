@@ -24,7 +24,7 @@ To investigate the potential for sound production in corals, fragments of three 
 
 ### Picture of the experimental design
 <p align="left">
-  <img src="pics/duncan_exp_design.jpeg" width="500">
+  <img src="pics/duncan_exp_design.jpeg" height = "400" width="550">
 </p>
 
 ## Introduction to acoustic analysis
@@ -44,9 +44,9 @@ To analyze audio data, you need to understand the basic properties of sound wave
 * phase: position of a wave at a given time
 
 <p align="left">
-  <img src="pics/amplitude_period.png" width="45%" />
-  <img src="pics/phase.png" width="22.2%" /> 
+  <img src="pics/amplitude_period_phase.png" height = "400" width="550"/> 
 </p>
+
 
 ### Power, Intensity & Loudness
 * sound power: energy per unit of time emitted by a sound source in all directions in *Watt* (W)
@@ -55,9 +55,15 @@ To analyze audio data, you need to understand the basic properties of sound wave
 * intensity level on logarithmic scale &rarr; ratio between two intensity levels (reference mostly TOH) in *decibels* (dB)
 * Loudness: Subjective perception of sound intensity based on duration & frequency of a sound in *phons*
 
-<p align="left">
-  <img src="pics/intensity_level.png" width="500">
-</p>
+| Source | Intensity | Intensity level | x TOH |
+|:------:|:---------:|:---------------:|:-----:|
+| Threshold of hearing (TOH) | 10⁻¹² | 0 dB | 1 |
+| Whisper | 10⁻¹⁰ | 20 dB | 10² |
+| Normal conversation | 10⁻⁶ | 60 dB | 10⁶ |
+| Threshold of pain | 10 | 130 dB | 10¹³ |
+| Jet take off | 10² | 140 dB | 10¹⁴ |
+| perforation of eardrum | 10⁴ | 160 dB | 10¹⁶ |
+
 Müller, FMP, Springer 2015
 
 ### Audio Signal Processing
@@ -72,8 +78,7 @@ Müller, FMP, Springer 2015
 * dynamic range: difference between highest and smallest amplitude value possible &rarr; loudness range 
 
 <p align="left">
-  <img src="pics/sampling.png" width="45%" />
-  <img src="pics/quantization.png" width="25.7%" /> 
+  <img src="pics/sampling_quantization.png" height = "400" width="850" />
 </p>
 
 #### Audio Features: Signal domains
@@ -98,7 +103,7 @@ Müller, FMP, Springer 2015
 * solution: **overlapping frames** by a selected **hop length**
 
 <p align="left">
-  <img src="pics/hop_length.png" width="300" height = "300">
+  <img src="pics/hop_length.png" height = "400" width="550">
 </p>
 
 #### Time-domain metrics
@@ -135,7 +140,7 @@ Müller, FMP, Springer 2015
 * Discrete Fourier Transform is computationally expensive &rarr; Fast Fourier Transform is a more efficient variant 
 
 <p align="left">
-  <img src="pics/DFT_basic_plot.png" width="600" height = "300">
+  <img src="pics/DFT_basic_plot.png" height = "400" width="550">
 </p>
 
 #### Short-Time Fourier Transform
