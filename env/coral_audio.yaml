@@ -1,0 +1,11 @@
+name: coral_audio
+channels:
+  - conda-forge
+dependencies:
+  - matplotlib
+  - numpy
+  - pysoundfile
+  - python=3.12.6
+  - scipy
+  - ipykernel
+  - pyyaml
