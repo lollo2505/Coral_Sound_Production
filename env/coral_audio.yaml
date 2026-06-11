@@ -8,4 +8,6 @@ dependencies:
   - python=3.12.6
   - scipy
   - ipykernel
+  - yaml
   - pyyaml
+  - pandas
