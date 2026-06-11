@@ -174,6 +174,8 @@ def main():
     
     list_segments = [] # stores pulses of each segment as data frame 
 
+    window_env = config["input"]["ws"] * sr
+
     for i in range(n_segments):
         # data subset of current segment starting from 0
         current_seg = data[i *samples_per_seg : (i+1) *samples_per_seg] 
@@ -185,7 +187,7 @@ def main():
         
         # envelope calculation
         current_env = hilbert_smooth(data = current_filter, 
-                                     window = config["input"]["window"]) 
+                                     window = window_env) 
         
         # pulse detection
         current_pulse = pulse_detection(data = current_env, 

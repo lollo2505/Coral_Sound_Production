@@ -3,7 +3,7 @@ input:
   wav: "(2)240725_st1_blank_light/5107.240725110458.wav" # name of wav file
   segment_duration: 1.0 # duration of an audio segment in seconds
   freq: 1000 # High-Pass frequency cutoff in Hz
-  window: 400 # window length in samples to calculate envelope
+  ws: 0.01 # window length in seconds to calculate envelope
   trigger: 0.0038 # Amplitude value to define a possible pulse
   reset: 0.003 # Amplitude value to define the end of a pulse
 
