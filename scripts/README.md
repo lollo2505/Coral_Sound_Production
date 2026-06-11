@@ -33,3 +33,11 @@ The Welch PSD is a spectral analysis method used to identify dominant frequencie
 python3 welch_PSD.py --config path/to/psd_config.yaml
 ```
 * **--config** &rarr; configuration file
+
+## Pulse Detection Using the Amplitude Envelope
+To detect potential biological pulses, you can use the **pulse_detection.py** script. The script performs high-pass filtering based on a specified cutoff frequency, calculates the amplitude envelope, and saves detected pulses as a TSV table based on trigger and reset values. The script requires a configuration file (see [configs/](../configs/)). You can run this script with the following command:  
+
+```bash
+python3 pulse_detection.py --config path/to/pulse_config.yaml 
+```
+* **--config** &rarr; configuration file
