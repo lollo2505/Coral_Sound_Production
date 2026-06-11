@@ -1,11 +1,9 @@
 input:
-  #indir: "/home/leon/Dokumente/coral_sounds/data/Day2/ST1/" # path to wav file
-  indir: "/home/leon/Coral_Sound_Production/data/blank_snippets" # path to wav file
-  #wav: "(2)240725_st1_blank_light/5107.240725110458.wav" # name of wav file
-  wav: "blank_snippet_000.wav"
+  indir: "/home/leon/Dokumente/coral_sounds/data/Day2/ST1/" # path to wav file
+  wav: "(2)240725_st1_blank_light/5107.240725110458.wav" # name of wav file
   ws: 1.0 # window length in seconds
   overlap: 0.5 # overlapping windows between 0 & 1
   seg_duration: 60.0 # duration of an segment of the audio file in seconds pr None
 
 output:
-  outdir: "/home/leon/Coral_Sound_Production/data/psd/blank_control_day2/snippet/"
+  outdir: "/home/leon/Coral_Sound_Production/data/psd/blank_control_day2/"
