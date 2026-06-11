@@ -174,7 +174,7 @@ def main():
     
     list_segments = [] # stores pulses of each segment as data frame 
 
-    window_env = config["input"]["ws"] * sr
+    window_env = int(config["input"]["ws"] * sr)
 
     for i in range(n_segments):
         # data subset of current segment starting from 0
