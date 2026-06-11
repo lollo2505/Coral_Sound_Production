@@ -1,12 +1,15 @@
 # Coral Sound Production
 ## path structure
 ```text
-Coral_Sound_Production/  
-├── README.md  
-├── pics/  
-│   └── duncan_exp_design.jpeg  
-└── data/  
-    └── sound_production.xlsx  
+Coral_Sound_Production/
+├── configs/  # Configuration files for Python scripts
+├── data/ # storing experimental metadata and results
+|   ├── metadata/  
+|   └── workflow.drawio
+├── env/  # How to use a conda environment
+├── pics/ # images for project documentation
+├── scripts/ # Workflow scripts
+└── README.md # Project overview 
 ```
 ## Introduction
 A coral is a sessile cnidarian that lives in symbiosis with microalgae, known as zooxanthellae, and a complex microbiome, collectively referred to as the coral holobiont. Especially in tropical regions, stony corals form extensive reef systems that provide a vital habitat for a wide variety of species. Although corals are sessile organisms, mechanisms of non-contact communication are known to exist. These mechanisms include chemical signaling and those mediated by the reflection of light from neighboring corals. In the field of bioacoustics, it is well known that healthy and degraded reefs differ acoustically and that coral larvae are attracted to low-frequency sounds typical of healthy reefs. These findings suggest that sound has a certain effect on corals, raising the question of whether corals not only respond to sound but may even be capable of producing sound themselves.  
@@ -188,9 +191,12 @@ To filter out ambient noise, a Butterworth signal filter can be applied to the a
 ## Software
 | Software | Version | Reference |
 |:--------:|:-------:|:---------:|
+| conda | 24.11.3 | https://anaconda.org/ |
+| mamba | 1.5.9 | https://github.com/mamba-org/mamba.git |
 | Python | 3.12.6 | https://www.python.org/ |
 | numpy | 2.1.3 | https://numpy.org |
 | soundfile | 0.13.1 | https://github.com/bastibe/python-soundfile | 
 | matplotlib | 3.9.2 | https://matplotlib.org | 
 | librosa | 0.11.0 | https://librosa.org | 
 | scipy | 1.17.1 | https://scipy.org/ |
+| pandas | 3.0.3 | https://pandas.pydata.org/ | 
