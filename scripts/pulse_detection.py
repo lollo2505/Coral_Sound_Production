@@ -1,43 +1,10 @@
 import soundfile as sf # read in .wav files
-from scipy.signal import hilbert, stft, istft
+from scipy.signal import hilbert
 import numpy as np
 import pandas as pd
 from pathlib import Path # working with file paths
 import argparse # command line arguments
 import yaml # import config files
-
-def frequency_cutoff(data: np.ndarray, frequency: float, sr: int):
-    """
-    High-Pass filter of a sound signal 
-
-    Parameters:
-    ----------- 
-    data: audio signal as numpy array
-    frequency: cutoff frequency in Hz 
-    sr: sample rate in Hz
-
-    Return: 
-    -------
-    data_filtered:  sound signal after frequency filter as np.ndarray
-    """
-
-    # using standard values of R script
-    f,_,Z = stft(data, 
-                 fs = sr, 
-                 nperseg= 1024, 
-                 noverlap= 768) 
-    
-    # all frequencies smaller than threshold to 0
-    
-    Z[f < frequency]  = 0
-
-    # back to amplitude values
-    _,data_filtered = istft(Z, 
-                            fs = sr, 
-                            nperseg = 1024, 
-                            noverlap= 768)
-
-    return data_filtered
 
 def hilbert_smooth(data: np.ndarray, window: int):
     """
@@ -180,13 +147,9 @@ def main():
         # data subset of current segment starting from 0
         current_seg = data[i *samples_per_seg : (i+1) *samples_per_seg] 
 
-        # High Pass filtering
-        current_filter = frequency_cutoff(data = current_seg, 
-                                          frequency = config["input"]["freq"], 
-                                          sr= sr) 
-        
+    
         # envelope calculation
-        current_env = hilbert_smooth(data = current_filter, 
+        current_env = hilbert_smooth(data = current_seg, 
                                      window = window_env) 
         
         # pulse detection
@@ -200,6 +163,9 @@ def main():
         list_segments.append(current_pulse)
         list_segments[i]["segment"] = np.full(len(list_segments[i]), i)
 
+    
+   
+
     # merge all segment data frames 
     df_all = pd.concat(list_segments, ignore_index=True)
 
@@ -211,6 +177,5 @@ def main():
     # store data frame
     df_all.to_csv(out / f"pulses_{base_name}_trigger_{config["input"]["trigger"]}.tsv", sep = "\t")
     
-
 if __name__ == "__main__":
     main()
