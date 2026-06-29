@@ -1,0 +1,10 @@
+input:
+  indir: "/home/leon/Dokumente/coral_sounds/data/Day2/ST1/" # path to wav file
+  wav: "(2)240725_st1_blank_light/5107.240725110458.wav" # name of wav file
+  window: 1024 # window length in samples
+  overlap: 0.75 # overlapping windows between 0 & 1
+  seg_duration: 60.0 # duration of an segment of the audio file in seconds
+  calib: -176.6 # calibration value in dB
+
+output:
+  outdir: "/home/leon/Coral_Sound_Production/test/"
