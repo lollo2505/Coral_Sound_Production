@@ -7,7 +7,7 @@ from pathlib import Path # working with file paths
 import argparse # command line arguments
 import yaml # import config files
 
-def welch_PSD(data: np.ndarray, sr: int, ws: float = 1.0, overlap: float = 0.5):
+def welch_PSD(data: np.ndarray, sr: int, ws: int = 128, overlap: float = 0.5):
     """
     calculate Welch's power spectral density
 
@@ -15,7 +15,7 @@ def welch_PSD(data: np.ndarray, sr: int, ws: float = 1.0, overlap: float = 0.5):
     ----------- 
     data: calibrated audio signal as numpy array
     sr: sample rate in Hz 
-    ws: window size in seconds
+    ws: window size in samples
     overlap: overlapping windows between 0 and 1.0 
 
     Return: 
@@ -24,15 +24,12 @@ def welch_PSD(data: np.ndarray, sr: int, ws: float = 1.0, overlap: float = 0.5):
     psd: PSD in uPa² / Hz
     psd_dB: PSD in dB re 1 uPa² / Hz (dB scaled)
     """
-
-    s_per_w = int(ws * sr) # samples in 1 window 
-    n_overlap = int(s_per_w * overlap) # number of overlapping windows
-    
+    n_overlap = ws * overlap # overlapping samples
     # Welch's PSD
     freq, psd = welch(x = data, 
                       fs = sr, 
                       window = "hann",
-                      nperseg = s_per_w, 
+                      nperseg = ws, 
                       noverlap = n_overlap, 
                       scaling = "density")
 
