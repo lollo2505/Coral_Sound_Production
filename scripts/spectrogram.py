@@ -8,14 +8,14 @@ from pathlib import Path # working with file paths
 import argparse # command line arguments
 import yaml # import config files
 
-def frequency_cutoff(data: np.ndarray, frequency: float, sr: int, nperseg: int, noverlap:int):
+def frequency_cutoff(data: np.ndarray, frequency, sr: int, nperseg: int, noverlap:int, bandstop = False):
     """
     High-Pass filter of a sound signal 
 
     Parameters:
     ----------- 
     data: audio signal as numpy array
-    frequency: cutoff frequency in Hz 
+    frequency: cutoff frequency in Hz or bandstop frequency as list
     sr: sample rate in Hz
 
     Return: 
@@ -26,12 +26,16 @@ def frequency_cutoff(data: np.ndarray, frequency: float, sr: int, nperseg: int, 
     # using standard values of R script
     f,_,Z = stft(data, 
                  fs = sr, 
-                 nperseg= nperseg, 
-                 noverlap= noverlap) 
+                 nperseg = nperseg, 
+                 noverlap = noverlap,
+                 window = 'hann_periodic') 
     
     # all frequencies smaller than threshold to 0
+    if(bandstop == False):
+        Z[f < frequency, :]  = 0
     
-    Z[f < frequency]  = 0
+    else:
+        Z[(f >= frequency[0]) & (f <= frequency[1]), :] = 0
 
     # back to amplitude values
     _,data_filtered = istft(Z, 
