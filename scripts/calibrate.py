@@ -3,6 +3,24 @@ import numpy as np # vector/matrix calculation
 from pathlib import Path # working with file paths
 import argparse # command line arguments
 
+"""
+Remove DC-Offset of an audio signal by subtracting the median of the signal 
+
+    Parameters: 
+    -----------
+    data: audio signal -> numpy array
+
+    Return:
+    -------
+    offset_data: cleaned audio signal -> numpy array
+
+"""
+def dc_offset(data: np.ndarray):
+    median = np.median(data)
+    offset_data = data - median
+
+    return offset_data
+
 def calibrate_hydrophone(data: np.ndarray, calib: float):
     """
     calibration of audio signals detected by hydrophones
