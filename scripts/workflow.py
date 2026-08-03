@@ -29,12 +29,14 @@ for i in range(len(files)):
     '''
     1. read in audio files (cut off first and last 5 minutes)
     2. calculate 1 minute segments of the whole audio file
-    '''
-    data, sr = sf.read(files[i], start = (192000 * 300), stop = -(192000 * 300) )
+
+        data, sr = sf.read(files[i], start = (192000 * 300), stop = -(192000 * 300) )
     n_samples = data.size # number of samples in the audio file
     seg_duration = 60.0 #  duration of an audio segment in seconds
     samples_per_seg = int(sr *seg_duration) # number of samples per segment
     n_segments = n_samples // samples_per_seg # number of segments in whole audio file
+    '''
+
     
     # export metadata 
     info = meta.wav_info(files[i])
@@ -42,9 +44,9 @@ for i in range(len(files)):
         json.dump(info, f, indent=4)
 
     # export wave plot
-    meta.wave_plot(data, sr)
-    plt.savefig(outdir / f"{files[i].parts[-2]}/_{files[i].parts[-2]}_waveplot.svg")
-    plt.close()
+    #meta.wave_plot(data, sr)
+    #plt.savefig(outdir / f"{files[i].parts[-2]}/_{files[i].parts[-2]}_waveplot.svg")
+    #plt.close()
 
     '''
     for each segment of audiofile i:
@@ -53,26 +55,49 @@ for i in range(len(files)):
     3. detect pulses with a given threshold and append information about pulse to the segment list
     4. merge all pulses of a segment to a data frame
     '''
+
     list_segments = [] # stores pulses of each segment as data frame 
-    for y in range(n_segments):
-        # data subset of current segment starting from 0
-        current_seg = data[y *samples_per_seg : (y+1) *samples_per_seg] 
+    # sample rate of audio file
+    sr = info["sample_rate"]
 
+    # calculate samples in each segment
+    segment_samples = int(sr * 60.0)
 
-        # envelope calculation
-        current_env = pulse.hilbert_smooth(data = current_seg, 
-                                        window = int(0.001 * sr)) 
+    # parse audio file
+    with sf.SoundFile(files[i]) as f:
+
+        # skip first 5 minutes
+        f.seek(sr * 300)
         
-        # pulse detection
-        current_pulse = pulse.pulse_detection(data = current_env, 
-                                        trigger = 0.002, 
-                                        reset = 0.001, 
-                                        sr = sr, 
-                                        data_start = y*seg_duration)
+        # skip last 5 minutes
+        while f.tell() < f.frames - sr * 300:
+
+            # read in current segment
+            current_seg = f.read(segment_samples)
+
+            # stop iteration if there are less samples in a segment 
+            if len(current_seg) < segment_samples:
+                break
+    
+            # filter frequencies (< 1kHz + 31 kHz > segment > 33 kHz)
+            current_filter = spec.frequency_cutoff(data= current_seg, frequency=1000, sr = sr, nperseg=1024, noverlap = 0.75, bandstop=False)
+
+            current_filter = spec.frequency_cutoff(data= current_filter, frequency=[32400, 33200], sr = sr, nperseg=1024, noverlap = 0.75, bandstop=False)
+
+            # envelope calculation
+            current_env = pulse.hilbert_smooth(data = current_filter, 
+                                        window = 1024) 
         
-        # append segment values to list and store a new column with the current segment number
-        list_segments.append(current_pulse)
-        list_segments[y]["segment"] = np.full(len(list_segments[y]), y)
+            # pulse detection
+            current_pulse = pulse.pulse_detection(data = current_env, 
+                                            trigger = np.max(current_env)*0.8, 
+                                            reset = np.max(current_env)*0.7, 
+                                            sr = sr, 
+                                            data_start = seg_duration)
+        
+            # append segment values to list and store a new column with the current segment number
+            list_segments.append(current_pulse)
+            list_segments[y]["segment"] = np.full(len(list_segments[y]), y)
 
     df_all = pd.concat(list_segments, ignore_index=True)
     df_all.to_csv(outdir / f"{files[i].parts[-2]}/pulse_table.tsv", sep = "\t")
