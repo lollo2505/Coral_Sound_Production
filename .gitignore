@@ -7,3 +7,5 @@ AudioSignalProcessingForML/
 data/blank_snippets/
 *.ipynb
 .vscode/
+*.wav
+tmp/
