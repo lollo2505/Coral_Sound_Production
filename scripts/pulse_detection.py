@@ -28,25 +28,46 @@ def hilbert_smooth(data: np.ndarray, window: int):
                          mode = "same") 
     return smooth
 
-def pulse_detection(data: np.ndarray, trigger: float, reset: float, sr: int, data_start: float):
+
+def pulse_detection(data: np.ndarray, trigger: float, reset: float, sr: int, data_start: float, distance: float):
     """
-    Pulse Detection of Envelope values 
+    Detection of audio pulses
+
+    A Schmitt trigger was developed to detect envelope pulses in a one-dimensional NumPy array.
+    A pulse is detected when the signal exceeds a trigger value.
+    The pulse ends when the signal falls below a reset value.
+    Note that the reset value must be lower than the trigger value.
+    The distance value is required to check whether two peaks are too close together.
+    This can be an issue if you want to capture possible ringing after a pulse.
+    The distance parameter considers the start of a pulse as the beginning of the ringing period, rather than the time of the maximum envelope value.
 
     Parameters:
     ----------- 
     data: envelope as numpy array
-    trigger: pulse threshold envelope -> start of a pulse
-    reset: pulse threshold to end a pulse signal
+    trigger: envelope trigger threshold -> start of a pulse
+    reset: envelope reset threshold -> end of a pulse
     sr: sample rate in Hz
     data_start: start time of an audio signal in seconds (necessary for audio file segments)
+    distance: time distance between 2 peaks in seconds
 
     Return: 
     -------
-    df:  pd.DataFrane storing time values of start, mid, end, peak of a detected pulse 
-            -> also storing the envelope value of a peak and the time duration of a peak 
+    df: pd.DataFrame 
+            contains: 
+                start_s: Timestamp of a pulse start in seconds
+                mid_s: Timestamp of the pulses mid in seconds
+                end_s: Timestamp of the pulse end in seconds
+                peak_pos: The index of the peak in the envelope array
+                peak_env: max. envelope of the peak
+                time_peak: timestamp of the peak envelope
+                duration_s: The duration of the pulse between start_s and end_s in seconds
     """
-    triggered = False # check if pulse is detected or not
-    
+
+    triggered = False
+    refractory = False
+    time = np.arange(len(data)) / sr + data_start
+    distance_samples = int(distance * sr)
+
     # lists of values stored later in data frame  
     starts = []
     ends = []
@@ -54,55 +75,54 @@ def pulse_detection(data: np.ndarray, trigger: float, reset: float, sr: int, dat
     peaks = []
     time_peaks = []
     durations = []
+    peak_positions = []
 
-    time = np.arange(len(data)) / sr + data_start # transform samples to time points in seconds
-
-    # over all envelope values...
 
     for i in range(len(data)):
 
-        # check start of a pulse..
-        if data[i] > trigger and triggered == False:
-            start = i
+        if refractory == True:
+            if i - last_peak > distance_samples:
+                refractory = False
+
+        if data[i] > trigger and triggered == False and refractory == False:
             triggered = True
-        
-        # check end of a pulse
-        elif data[i] < reset and triggered == True: 
+            start = i
+
+        elif data[i] < reset and triggered == True:
             end = i
             triggered = False
+            last_peak = start
+            refractory = True
 
-            # calculate mid sample and peak position and timepoint of peak
-            mid = (start + end) // 2
-            peak_pos = start + np.argmax(data[start:end+1])
+            mid = (start + end) //2
+            peak_pos = start + np.argmax(data[start:end+1]) 
             time_peak = time[peak_pos]
-
-            # calculate peak envelope value
             peak = np.max(data[start:end+1])
-
-            # duration of a triggered pulse
             duration = end - start
 
             # append all needed values to a given list
             starts.append(start)
             ends.append(end)
             mids.append(mid)
+            peak_positions.append(peak_pos)
             peaks.append(peak)
             time_peaks.append(time_peak) 
             durations.append(duration)
 
-    # concat lists to a compact data frame
-    # here start, mid, end and duration is transformed to seconds
+    
 
     df = pd.DataFrame({
-        "start_s": np.array(starts) / sr + data_start,
-        "mid_s": np.array(mids) / sr + data_start,
-        "end_s": np.array(ends) / sr + data_start,
-        "peak_amp": np.array(peaks),
-        "time_peak_s": np.array(time_peaks),
-        "duration_s": np.array(durations) / sr
-    })
-
+            "start_s": np.array(starts) / sr + data_start,
+            "mid_s": np.array(mids) / sr + data_start,
+            "end_s": np.array(ends) / sr + data_start,
+            "peak_pos": np.array(peak_positions),
+            "peak_env": np.array(peaks),
+            "time_peak_s": np.array(time_peaks),
+            "duration_s": np.array(durations) / sr
+        })
+    
     return df
+    
 
 def main():
     ###############################################
