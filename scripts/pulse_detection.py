@@ -115,7 +115,7 @@ def pulse_detection(data: np.ndarray, trigger: float, reset: float, sr: int, dat
             "start_s": np.array(starts) / sr + data_start,
             "mid_s": np.array(mids) / sr + data_start,
             "end_s": np.array(ends) / sr + data_start,
-            "peak_pos": np.array(peak_positions),
+            "peak_pos": np.array(peak_positions) + data_start * sr,
             "peak_env": np.array(peaks),
             "time_peak_s": np.array(time_peaks),
             "duration_s": np.array(durations) / sr
