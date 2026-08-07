@@ -9,3 +9,4 @@ data/blank_snippets/
 .vscode/
 *.wav
 tmp/
+results/
