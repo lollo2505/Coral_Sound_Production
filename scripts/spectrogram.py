@@ -45,7 +45,7 @@ def frequency_cutoff(data: np.ndarray, frequency, sr: int, nperseg: int, noverla
 
     return data_filtered
 
-def envelope_plot(data: np.ndarray, sr: int, title: str, trigger: float, reset: float):
+def envelope_plot(data: np.ndarray, sr: int, title: str, trigger: float, reset: float, ax = None):
     '''
     Amplitude Envelope plot of a given pulse envelope
 
@@ -64,18 +64,25 @@ def envelope_plot(data: np.ndarray, sr: int, title: str, trigger: float, reset: 
 
     time = np.arange(len(data)) / sr
 
-    fig,ax = plt.subplots(figsize=(12,4))
+    if ax is None:
+        fig, ax = plt.subplots()#figsize=(12, 4))
+    else:
+        fig = ax.figure
+
+    #fig,ax = plt.subplots(figsize=(12,4))
     ax.axhline(trigger, color = "red", linestyle = "--", label = "pulse threshold", alpha = 0.5)
     ax.axhline(reset, color = "green", linestyle = "--", label = "reset threshold", alpha = 0.5)
     ax.plot(time, data)
-    ax.set_xlabel("Time in seconds (s)")
-    ax.set_ylabel("Amplitude")
+    ax.set_xlabel("Time [sec]")
+    ax.set_ylabel("Envelope [V]")
+    # ax.set_yticks(np.arange(0, data.max(), 0.0001))
+
     ax.legend()
     ax.set_title(title)
 
     return fig, ax
 
-def pulse_spectrogram(data: np.ndarray, sr: int, nseg: int, psd: np.ndarray, freq: np.ndarray, title: str):
+def pulse_spectrogram(data: np.ndarray, sr: int, nseg: int, psd: np.ndarray, freq: np.ndarray, title: str, ax = None):
     '''
     Spectrogram of a given pulse
 
@@ -97,12 +104,17 @@ def pulse_spectrogram(data: np.ndarray, sr: int, nseg: int, psd: np.ndarray, fre
 
     f, t, Sxx = spectrogram(window = 'hann', x = data, fs = sr, nperseg = nseg)
 
-    fig, ax = plt.subplots(figsize=(12,4))
+    if ax is None:
+        fig, ax = plt.subplots()#figsize=(12, 4))
+    else:
+        fig = ax.figure
+
+    #fig, ax = plt.subplots(figsize=(12,4))
 
     ax.pcolormesh(t, f, Sxx, shading='gouraud')
     ax.set_xlabel("Time [sec]")
     ax.set_ylabel("Frequency [Hz]")
-    ax.set_ylim(0, y_max)
+    ax.set_yticks(np.arange(0, y_max, 5000))
     ax.set_title(title)
 
     return fig, ax
