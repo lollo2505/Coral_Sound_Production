@@ -10,3 +10,4 @@ data/blank_snippets/
 *.wav
 tmp/
 results/
+data/pulses/
