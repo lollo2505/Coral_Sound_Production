@@ -74,7 +74,7 @@ def welch_PSD_segments(data: np.ndarray, sr: int, ws: float = 1.0, overlap: floa
 
     return freq, psd_array, psd_dB_array
 
-def PSD_plot(psd_result: np.ndarray, freq: np.ndarray, title: str):
+def PSD_plot(psd_result: np.ndarray, freq: np.ndarray, title: str, ax = None):
     """Build a periodogram of PSD
 
     Parameters:
@@ -92,12 +92,18 @@ def PSD_plot(psd_result: np.ndarray, freq: np.ndarray, title: str):
         psd_result = psd_result[::steps]
         freq = freq[::steps]
 
-    fig, ax = plt.subplots(figsize=(15, 10))
-    ax.set_xlabel("Frequency (Hz)")
-    ax.set_ylabel("PSD (dB)")
+    if ax is None:
+        fig, ax = plt.subplots()#figsize=(12, 4))
+    else:
+        fig = ax.figure
+
+    #fig, ax = plt.subplots(figsize=(15, 10))
+    ax.set_xlabel("Frequency [Hz]")
+    ax.set_ylabel("PSD [dB re 1 μPa²/Hz]")
     ax.plot(freq, psd_result)
     ax.set_xticks(np.arange(0,freq.max(), 5000))
-    ax.set_yticks(np.arange(int(psd_result.min()), int(psd_result.max()), 2))
+    ax.tick_params(axis="x", labelrotation=60)
+    ax.set_yticks(np.arange(int(psd_result.min()), np.ceil(psd_result.max()), 2))
 
     ax.set_title(title)
     return fig, ax
