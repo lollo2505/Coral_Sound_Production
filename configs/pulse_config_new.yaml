@@ -1,0 +1,12 @@
+input:
+  indir: "/home/leon/Coral_Sound_Production/data/audio/day12/st2_stylo_c_dark.wav" # path to wav file
+  sr: 192000 # Sample Rate of file
+  start: 500 # cut off at the beginning of the file in sec
+  stop: 300 # cut off at the end of the file in sec
+  trigger: 0.0005 # Amplitude value to define a possible pulse
+  reset: 0.0004 # Amplitude value to define the end of a pulse#
+  distance: 0.006 # distance between 2 pulses in seconds
+  hilbert_ws: 1 # smoothing window of envelope in samples
+
+output:
+  outdir: "/home/leon/Coral_Sound_Production/data/pulses/day12/"
