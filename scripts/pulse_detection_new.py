@@ -3,11 +3,12 @@ import yaml # config files
 from pathlib import Path # Path Search
 import pulse_detection as pulse # pulse detection function
 import calibrate as calib # calibrate audio signal
+import spectrogram as spec
 import soundfile as sf # read in sound data 
 import pandas as pd # data frames
 
 # pulse detection stored in pandas data frame
-def pulse_df(file: str, sr:int, start:float, stop:int, trigger:float, reset:float, distance:float, hilbert_ws:int):
+def pulse_df(file: str, sr:int, start:float, stop:int, trigger:float, reset:float, distance:float, hilbert_ws:int, filter_cut:float):
     '''
     params:
     -------
@@ -19,6 +20,7 @@ def pulse_df(file: str, sr:int, start:float, stop:int, trigger:float, reset:floa
     reset: float reset value
     distance: float seconds as distance between 2 peaks
     hilbert_ws: int smoothing samples for envelope
+    filter_cut: cut off frequency for filtering in Hz
     '''
 
     list_segments = [] # stores pulses of each segment as data frame 
@@ -48,9 +50,15 @@ def pulse_df(file: str, sr:int, start:float, stop:int, trigger:float, reset:floa
             if len(current_seg) < segment_samples:
                 break
 
+            # DC-Offset removal
             current_off = calib.dc_offset(current_seg)
+
+            # Butterworth High-Pass Filter
+            current_filtered = spec.butter_hp(data=current_off, order = 4, sr = sr, cutoff = filter_cut)
+
+
             # envelope calculation
-            current_env = pulse.hilbert_smooth(data = current_off, 
+            current_env = pulse.hilbert_smooth(data = current_filtered, 
                                             window = hilbert_ws) 
 
             # pulse detection
@@ -104,7 +112,8 @@ for i in range(len(files)):
                   trigger=config["input"]["trigger"], 
                   reset=config["input"]["reset"], 
                   distance=config["input"]["distance"],
-                  hilbert_ws = config["input"]["hilbert_ws"])
+                  hilbert_ws = config["input"]["hilbert_ws"], 
+                  filter_cut = config["input"]["cutoff"])
     df_dict[files[i].parts[-1]] = df
 
 # store pulse data frames of each sample in output directory
