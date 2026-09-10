@@ -2,11 +2,27 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import soundfile as sf
-from scipy.signal import spectrogram,stft, istft
+from scipy.signal import spectrogram,stft, istft, butter, sosfiltfilt
 import pulse_detection as pulse
 from pathlib import Path # working with file paths
 import argparse # command line arguments
 import yaml # import config files
+
+def butter_hp(data: np.ndarray, order: int, sr:int, cutoff: float):
+    """
+    Butterworth High Pass Filter of a sound signal
+
+    Parameters:
+    -----------
+    data: audio signal as numpy array
+    order: Order of the Butterworth design
+    sr: sample rate in Hz
+    cutoff: Filtering frequency in Hz 
+    """
+    sos = butter(N = order, fs = sr, Wn = cutoff, output = "sos", btype = "highpass")
+    data_filtered = sosfiltfilt(sos = sos, x = data)
+
+    return data_filtered
 
 def frequency_cutoff(data: np.ndarray, frequency, sr: int, nperseg: int, noverlap:int, bandstop = False):
     """
