@@ -168,8 +168,10 @@ Frequency-domain features are acoustic parameters calculated using a Fourier tra
 The Hilbert transform is used to determine the instantaneous amplitude (the envelope) of a signal. The following explanation outlines the principle as simply as possible, without delving into detailed mathematical derivations. The Hilbert transform builds upon the Fourier transform, which in turn is based on Euler’s formula. To illustrate this, imagine a signal as an oscillation moving along a circular path. In the simplest case, a sound signal can be described by a sine wave that oscillates at a specific frequency between +1 and −1—this motion can be represented as a circle. The amplitude—that is, the current displacement at a given time—can be described as a pointer within this circle. According to Euler’s formula, this pointer can be decomposed into a real and an imaginary part. This leads to the concept of the analytic signal, which consists of a real and an imaginary signal component. This gives rise to an often-overlooked property of Fourier spectral analysis: Due to the composition of the analytic signal, a real signal exhibits both negative and positive frequencies. However, the magnitudes of the corresponding negative frequencies are identical to those of the positive frequencies and are therefore redundant. In the Hilbert transform, the negative frequencies are set to zero and the positive frequencies are doubled. The result is a signal consisting solely of the doubled real component of the signal, which corresponds to the instantaneous envelope of the original signal.
 
 <p align="left">
-  <img src="../pics/circle_hilbert.png" width="500" height = "500">
+  <img src="../pics/hilbert_euler.gif" width="800" height = "600">
 </p>
+
+AI-generated
 
 ### Welch's Power Spectral Density (PSD)
 ### Dimensionality Reduction
