@@ -19,13 +19,6 @@ Small explanation of modules here!
 
 This function is a wrapper function for calculating the envelope using the *Hilbert transform*. In addition, a smoothing window should be used to specify the number of samples over which a moving average is to be calculated. This calculation smooths the envelope. The larger the *window*, the smaller the local maxima of the envelope become.  
 
-While studying acoustic data processing, I wondered why I had to apply a *Hilbert transform* to the data instead of simply using the absolute values of the raw amplitude values. The main problem with this approach is the zero-crossing of the amplitude values. Although the absolute value of 0 is still 0, the energy of the acoustic event at this sample point is not 0.  
-
-A sine wave is the projection of a circular motion. If you imagine a circle and a point on that circle representing the amplitude, you will always see the same radius at that point, regardless of the position. The *Hilbert transform* incorporates the cosine into the calculation of the envelope values. The cosine describes the sine curve shifted by 90° in phase. This means that we obtain additional information about the amplitude, albeit shifted by 90° in phase. In geometry, this looks like a right-angled triangle. The hypotenuse represents the radius — in this case, the amplitude. This mathematical construct makes it possible to obtain an envelope value even when the current sample value is 0.  
-
-<p align="left">
-  <img src="../pics/circle_hilbert.png" width="500" height = "500">
-</p>
 
 ### pulse_detection()
 #### Parameters
