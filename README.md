@@ -30,7 +30,7 @@ The audio files were then imported into **Python** scripts, where audio pulses w
 
 The audio events were also analyzed for their spectral properties using Welch's PSD to determine the energy within discrete frequency bands of a sound. In addition, spectrograms of the impulses were generated. The spectral information of the sounds was used to systematically identify patterns within the dataset using common dimension reduction and clustering methods.  
 
-For more information, see the [documentation]("docs/") on Python functions and data science approaches.
+For more information, see the [documentation]("./docs/") on Python functions and data science approaches.
 
 <p align="left">
   <img src="pics/workflow_minimal.png" width="800" height = "600">
@@ -47,10 +47,9 @@ This section describes how and for what purpose the scripts are used once the an
 ## Project Structure
 ```text
 Coral_Sound_Production/
-├── configs/            # Configuration Files for Python Scripts
+├── configs/            # Configuration Files for Python Scripts and Conda
 ├── data/               # Metadata on Experiments, Results Tables & Visualizations
 ├── docs/               # Documentation of Code & Data Analysis Strategy
-├── env/                # Export Information for the Conda Environment
 ├── pics/               # Images for the Project docs & README
 └── scripts/            # Python Scripts
 ```

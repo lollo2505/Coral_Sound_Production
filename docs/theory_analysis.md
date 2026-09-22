@@ -1,9 +1,5 @@
-[[_TOC_]]
-
 ## Introduction to Acoustic Analysis
 To analyze audio data, it is important to understand the basic properties of sound waves, digital conversion, and audio data processing. In this section, I summarize these topics, drawing in part on Valerio Velardo’s project [AudioSignalProcessingForML](https://github.com/musikalkemist/AudioSignalProcessingForML.git).
-
-
 
 ### What is Sound?
 Sound is produced by vibrations and propagates as a mechanical wave through a medium. It is not the medium itself that is transported, but rather energy in the form of periodic or aperiodic compressions and rarefactions. A sound wave can be described physically primarily by two quantities: amplitude and frequency. The amplitude indicates the magnitude of the displacement, while the frequency indicates how quickly the oscillation repeats.
@@ -24,7 +20,6 @@ Four basic terms are used to describe sound waves in more detail:
 </p>
 
 Phase visualization of **Becarlson** on Wikimedia Commons
-
 
 ### Power, Intensity & Loudness
 * **Sound Power**: Energy per unit of time emitted by a sound source in all directions (unit: watt, W).
@@ -180,3 +175,5 @@ AI-generated
 ### Clustering
 #### K-means
 #### DBSCAN / HDBSCAN
+### Regression
+#### Generalized Linear Mixed Models (GLMM)

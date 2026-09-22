@@ -1,10 +1,12 @@
 input:
-  indir: "/home/leon/Dokumente/coral_sounds/data/Day2/ST1/" # path to wav file
-  wav: "(2)240725_st1_blank_light/5107.240725110458.wav" # name of wav file
-  segment_duration: 1.0 # duration of an audio segment in seconds
-  ws: 0.01 # window length in seconds to calculate envelope
-  trigger: 0.0038 # Amplitude value to define a possible pulse
-  reset: 0.003 # Amplitude value to define the end of a pulse
+  indir: "/media/leon/5dd68cc4-e2e6-4af4-af45-a8714e8220bc/Day2/sync/st1_blank_light.wav" # path to wav file
+  sr: 192000 # Sample Rate of file
+  trigger: 0.0005 # Amplitude value to define a possible pulse
+  reset: 0.0004 # Amplitude value to define the end of a pulse#
+  distance: 0.006 # distance between 2 pulses in seconds
+  hilbert_ws: 1 # smoothing window of envelope in samples
+  cutoff: 300 # cutoff freqeuncy for High Pass filtering
+  trial: 2 # day of the recording
 
 output:
-  outdir: "/home/leon/Coral_Sound_Production/data/pulses/blank_control_day2/"
+  outdir: "/media/leon/5dd68cc4-e2e6-4af4-af45-a8714e8220bc/Day2/test220926/"

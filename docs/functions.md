@@ -1,8 +1,10 @@
 # Function Documentation
 Small explanation of modules here!
-## Module 1: wave_info
-## Module 2: calibrate
-## Module 3: pulse_detection
+## Module 1: calibrate
+### dc_offset()
+### calibrate_hydrophone()
+
+## Module 2: pulse_detection
 ### hilbert_smooth()
 #### Parameters
 `data`:  
@@ -18,7 +20,6 @@ Small explanation of modules here!
 </p>
 
 This function is a wrapper function for calculating the envelope using the *Hilbert transform*. In addition, a smoothing window should be used to specify the number of samples over which a moving average is to be calculated. This calculation smooths the envelope. The larger the *window*, the smaller the local maxima of the envelope become.  
-
 
 ### pulse_detection()
 #### Parameters
@@ -53,5 +54,11 @@ minimal time distance between two peaks in seconds as **float**
 
 This function was developed to detect audio pulses in the Coral audio data based on a trigger and a reset value. This type of detection is known as a *Schmitt trigger*. In addition, a refraction time — referred to as *distance* — is required to specify the minimum time that must elapse between two envelope peaks. This is important because, after a sound pulse exceeds the threshold, the amplitude decays before it transitions into noise. If the refraction time were not taken into account, the algorithm would detect many pulses within a very short period of time that actually represent a single event.
 
-## Module 4: welch_PSD
-## Module 5: spectrogram
+### pulse_df()
+
+## Module 3: spectrogram
+### butter_hp()
+### welch_PSD()
+### PSD_plot()
+### envelope_plot()
+### pulse_spectrogram()

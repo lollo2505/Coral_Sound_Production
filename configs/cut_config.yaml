@@ -1,9 +1,0 @@
-input:
-  indir: "/home/leon/Dokumente/coral_sounds/data/Day2/ST1/" # path to wav file
-  wav: "(2)240725_st1_blank_light/5107.240725110458.wav" # name of wav file
-  start: 180 # seconds to cut on the beginning
-  stop: 300 # seconds to cut on the end
-  window: 300 # seconds of each cutted soundfile
-
-output:
-  outdir: "/home/leon/Coral_Sound_Production/data/blank_snippets"
