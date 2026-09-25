@@ -1,0 +1,6 @@
+input:
+  indir: "/media/leon/5dd68cc4-e2e6-4af4-af45-a8714e8220bc/" # stem directory of detected pulses
+  time: 0.1 # time difference in seconds
+
+output:
+  outdir: "/media/leon/5dd68cc4-e2e6-4af4-af45-a8714e8220bc/matching_test/" # output directory
