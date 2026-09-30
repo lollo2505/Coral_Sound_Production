@@ -29,7 +29,7 @@ else:
     files.append(folder)
 
 # read in times for each file
-read_ins = pd.read_csv("/home/leon/Coral_Sound_Production/configs/sample_read_time.csv", sep = ",")
+read_ins = pd.read_csv("/home/leon/Coral_Sound_Production/data/metadata/sample_read_time.csv", sep = ",")
 read_ins
 
 # all starting points and end points in a list
@@ -60,6 +60,7 @@ for i in range(len(files)):
 # pulse detection results in dictionary per soundfile key (only base name)
 df_dict = {}
 for i in range(len(files)):
+    print(f"Current File: {files[i].parts[-1]} of {files[0].parts[-3]}")
     df = pulse.pulse_df(file = files[i], 
                   sr = config["input"]["sr"], 
                   start=starts[i], 
