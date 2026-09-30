@@ -1,4 +1,10 @@
 trial	sample_type	genotype	duration
+1	stylo	a	3874.6969166666668
+1	dunca	a	4088.174916666667
+1	control	no genotype	4562.551333333334
+1	dunca	b	5397.953
+1	xenia	a	3840.5375833333333
+1	blank	no genotype	2090.243984375
 4	stylo	b	3656.598572916667
 4	dunca	c	3808.7351614583336
 4	xenia	b	3824.7988333333333
@@ -28,7 +34,7 @@ trial	sample_type	genotype	duration
 14	control	no genotype	3573.47575
 14	xenia	c	3927.20175
 14	dunca	c	3827.8097760416667
-2	stylo	a	3810.7361145833333
+2	stylo	b	3810.7361145833333
 2	dunca	c	3854.6264166666665
 2	xenia	b	4342.666666666667
 2	control	no genotype	3784.2566875
