@@ -3,16 +3,19 @@
 ################################################################################
 
 ############################ Read in Data ######################################
+message("Preparing the data...\n")
+
+
 # Aligned Audio Pulses in ST1 of each sample
-pulses <- read.table("~/Coral_Sound_Production/data/all_pulses_st1.tsv", 
+pulses <- read.table("../data/all_pulses_st1.tsv", 
                      sep = "\t", header = T)
 
 # Audio Recording Length of ST1 
-durations <- read.table("~/Coral_Sound_Production/data/durations_raw_st1.tsv", 
+durations <- read.table("../data/durations_raw_st1.tsv", 
                         sep = "\t", header = T)
 
 # Cut-off length for each recording 
-readins <- read.table("~/Coral_Sound_Production/data/metadata/sample_read_time.csv", 
+readins <- read.table("../data/metadata/sample_read_time.csv", 
                       sep = ",", header = T)
 
 ########################### Data preparation ###################################
@@ -46,6 +49,8 @@ readins["sum"] <- readins$Start_left + readins$Stop_right
 readins["frag_day"] <- paste0(readins$sample, "_", readins$Trial)
 
 ########################### Pulse Rate Calculation #############################
+message("Pulse Rate Calculation...\n")
+
 # samples were no aligned pulses were detected
 missing_pulses <- setdiff(unique(readins$frag_day), unique(pulses$frag_day))
 
@@ -98,5 +103,9 @@ missing_df$fragmentID <- durations[match(missing_df$frag_day, durations$frag_day
 pulse_counts <- rbind(pulse_counts, missing_df)
 pulse_counts <- pulse_counts[order(pulse_counts$frag_day), ]
 
-write.table(pulse_counts, "~/Dokumente/coral_sounds/leon_tables/pulse_rate.tsv", 
+message("Writing Pulse Rates to ../results/pulse_rate.tsv\n")
+
+write.table(pulse_counts, "../results/pulse_rate.tsv", 
             sep = "\t", row.names = F)
+
+message("Finished!")

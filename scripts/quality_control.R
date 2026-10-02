@@ -6,16 +6,20 @@
 ############################### Packages #######################################
 library(ggplot2)
 library(ggtext)
+suppressPackageStartupMessages(library(tidyverse))
 library(tidyverse)
+library(patchwork)
 
 ############################ Read in Data ######################################
 # all aligned pulses for ST1 and ST2
-pulses1 <- read.table("~/Coral_Sound_Production/data/all_pulses_st1.tsv", 
+pulses1 <- read.table("../data/all_pulses_st1.tsv", 
                       sep = "\t", header = T)
-pulses2 <- read.table("~/Coral_Sound_Production/data/all_pulses_st2.tsv", 
+pulses2 <- read.table("../data/all_pulses_st2.tsv", 
                       sep = "\t", header = T)
 
 ########################### Data preparation ###################################
+message("Preparing the data...\n")
+
 # subset to necessary metadata
 pulses1 <- pulses1[, c("peak_env", "duration_s", "sample_type", "genotype", "trial", "condition")]
 pulses2 <- pulses2[, c("peak_env", "duration_s", "sample_type", "genotype", "trial", "condition")]
@@ -34,17 +38,18 @@ pulses_merged$fragmentID <- replace(pulses_merged$fragmentID,
 pulses_merged$fragmentID <- replace(pulses_merged$fragmentID, 
                                      pulses_merged$fragmentID == "control no genotype", "control")
 
+message("Creating Envelope Plots of Xenia Pulses...\n")
 ###### Peak Envelope Xenia during the Day (high variation in pulse rate) #######
 pulses_merged_day <- pulses_merged[pulses_merged$condition == "light", ]
 pulses_merged_xenia <- pulses_merged_day[pulses_merged_day$sample_type == "xenia", ]
 
-ggplot(pulses_merged_xenia, aes(fragmentID, peak_env, fill = as.factor(st))) + 
-  geom_boxplot(position = position_dodge(width = 0.75), outliers = F) +
+p_xenia <- ggplot(pulses_merged_xenia, aes(fragmentID, peak_env, fill = as.factor(st))) + 
+  geom_boxplot(position = position_dodge(width = 0.75), outliers = F, na.rm = T) +
   geom_jitter(aes(fill = as.factor(st)), color = "black", shape =21,
               position = position_jitterdodge(
                 jitter.width = 0.15,
                 dodge.width = 0.75
-              ))+
+              ), na.rm = T)+
   scale_x_discrete(
     labels = c(
       "xenia a" =   "<i>X. umbellata</i> A",
@@ -53,8 +58,7 @@ ggplot(pulses_merged_xenia, aes(fragmentID, peak_env, fill = as.factor(st))) +
   theme_classic() +
   theme(axis.text.x = ggtext::element_markdown(angle = 0,
                                                hjust = 0.5, 
-                                               size = 11),
-        legend.title = element_text("SoundTrap")) +
+                                               size = 11)) +
   ylab("Peak Envelope [V]") +
   xlab("") +
   labs(fill = "SoundTrap" ) + 
@@ -65,17 +69,18 @@ ggplot(pulses_merged_xenia, aes(fragmentID, peak_env, fill = as.factor(st))) +
   scale_y_continuous(limits = c(0.0005, 0.004),
                      breaks = seq(0.0005, 0.004, 0.0005))
 
+
 ############# Peak Envelope of Xenia B during the Day of each Trial ############
 
 xenia_b <- pulses_merged_xenia[pulses_merged_xenia$fragmentID == "xenia b", ]
 
-ggplot(xenia_b, aes(as.factor(trial), peak_env, fill = as.factor(st))) + 
-  geom_boxplot(position = position_dodge(width = 0.75), outliers = F) +
+p_xenia_b <- ggplot(xenia_b, aes(as.factor(trial), peak_env, fill = as.factor(st))) + 
+  geom_boxplot(position = position_dodge(width = 0.75), outliers = F, na.rm = T) +
   geom_jitter(aes(fill = as.factor(st)), color = "black", shape =21,
               position = position_jitterdodge(
                 jitter.width = 0.15,
                 dodge.width = 0.75
-              ))+
+              ), na.rm = T)+
   theme_classic() +
   ylab("Peak Envelope [V]") +
   xlab("Trial") +
@@ -85,12 +90,26 @@ ggplot(xenia_b, aes(as.factor(trial), peak_env, fill = as.factor(st))) +
   scale_fill_manual(values = c("1" = "#76B7B2", "2" = "#DCEFED")) +
   scale_color_manual(values = c("1" = "#76B7B2", "2" = "#DCEFED"), guide = "none")
 
+
+p_combined <- p_xenia / p_xenia_b + plot_layout(guides = "collect")
+
+
+ggsave(
+  filename = "../results/boxplot_xenia_quality.png",
+  plot = p_combined,
+  width = 18,
+  height = 20,
+  units = "cm",
+  dpi = 300
+)
+
 ##### Peak Envelope Dunca during the Night (high variation in pulse rate) ######
+message("Creating Envelope Plots of Dunca Pulses...\n")
 pulses_merged_night <- pulses_merged[pulses_merged$condition == "dark", ]
 pulses_merged_dunca <- pulses_merged_night[pulses_merged_night$sample_type == "dunca", ]
 
 
-ggplot(pulses_merged_dunca, aes(fragmentID, peak_env, fill = as.factor(st))) + 
+p_dunca <- ggplot(pulses_merged_dunca, aes(fragmentID, peak_env, fill = as.factor(st))) + 
   geom_boxplot(position = position_dodge(width = 0.75), outliers = F) +
   geom_jitter(aes(fill = as.factor(st)), color = "black", shape =21,
               position = position_jitterdodge(
@@ -105,8 +124,7 @@ ggplot(pulses_merged_dunca, aes(fragmentID, peak_env, fill = as.factor(st))) +
   theme_classic() +
   theme(axis.text.x = ggtext::element_markdown(angle = 0,
                                                hjust = 0.5, 
-                                               size = 11),
-        legend.title = element_text("SoundTrap")) +
+                                               size = 11)) +
   ylab("Peak Envelope [V]") +
   xlab("") +
   labs(fill = "SoundTrap" ) + 
@@ -114,19 +132,19 @@ ggplot(pulses_merged_dunca, aes(fragmentID, peak_env, fill = as.factor(st))) +
     "1" = "#F28E2B", 
     "2" = "#F9DDBD"
   )) +
-  scale_y_continuous(limits = c(0.0005, 0.05),
-                     breaks = seq(0.0005, 0.05, 0.0015))
+  scale_y_continuous(limits = c(0.0005, 0.0500),
+                     breaks = seq(0.0005, 0.0500, 0.005))
 
 ########### Peak Envelope of Dunca A during the Night of each Trial ############
 dunca_a <- pulses_merged_dunca[pulses_merged_dunca$fragmentID == "dunca a", ]
 
-ggplot(dunca_a, aes(as.factor(trial), peak_env, fill = as.factor(st))) + 
-  geom_boxplot(position = position_dodge(width = 0.75), outliers = F) +
+p_dunca_a <- ggplot(dunca_a, aes(as.factor(trial), peak_env, fill = as.factor(st))) + 
+  geom_boxplot(position = position_dodge(width = 0.75), outliers = F, na.rm = T) +
   geom_jitter(aes(fill = as.factor(st)), color = "black", shape =21,
               position = position_jitterdodge(
                 jitter.width = 0.15,
                 dodge.width = 0.75
-              ))+
+              ), na.rm = T)+
   theme_classic() +
   ylab("Peak Envelope [V]") +
   xlab("Trial") +
@@ -136,17 +154,29 @@ ggplot(dunca_a, aes(as.factor(trial), peak_env, fill = as.factor(st))) +
   scale_fill_manual(values = c("1" = "#F28E2B", "2" = "#F9DDBD")) +
   scale_color_manual(values = c("1" = "#F28E2B", "2" = "#F9DDBD"), guide = "none")
 
+p_combined <- p_dunca / p_dunca_a + plot_layout(guides = "collect")
+
+ggsave(
+  filename = "../results/boxplot_dunca_quality.png",
+  plot = p_combined,
+  width = 18,
+  height = 20,
+  units = "cm",
+  dpi = 300
+)
+
 ########### Comparison with Blanks and Control for each Trial ##################
 ############### !!!envelope more random & lower level!!! #######################
+message("Creating Envelope Plots of Blank and Dead Control Pulses...\n")
 blank <- pulses_merged[pulses_merged$fragmentID == "blank", ]
 
-ggplot(blank, aes(as.factor(trial), peak_env, fill = as.factor(st))) + 
-  geom_boxplot(position = position_dodge(width = 0.75), outliers = F) +
+p_blank <- ggplot(blank, aes(as.factor(trial), peak_env, fill = as.factor(st))) + 
+  geom_boxplot(position = position_dodge(width = 0.75), outliers = F, na.rm = T) +
   geom_jitter(aes(fill = as.factor(st)), color = "black", shape =21,
               position = position_jitterdodge(
                 jitter.width = 0.15,
                 dodge.width = 0.75
-              ))+
+              ), na.rm = T)+
   theme_classic() +
   ylab("Peak Envelope [V]") +
   xlab("Trial") +
@@ -159,7 +189,7 @@ ggplot(blank, aes(as.factor(trial), peak_env, fill = as.factor(st))) +
 # now the same for dead control
 control <- pulses_merged[pulses_merged$fragmentID == "control", ]
 
-ggplot(control, aes(as.factor(trial), peak_env, fill = as.factor(st))) + 
+p_control <- ggplot(control, aes(as.factor(trial), peak_env, fill = as.factor(st))) + 
   geom_boxplot(position = position_dodge(width = 0.75), outliers = F) +
   geom_jitter(aes(fill = as.factor(st)), color = "black", shape =21,
               position = position_jitterdodge(
@@ -175,13 +205,26 @@ ggplot(control, aes(as.factor(trial), peak_env, fill = as.factor(st))) +
   scale_fill_manual(values = c("1" = "#59A14F", "2" = "#A8D5A0")) +
   scale_color_manual(values = c("1" = "#59A14F", "2" = "#A8D5A0"), guide = "none")
 
+p_combined <- p_blank / p_control
+
+ggsave(
+  filename = "../results/boxplot_controls_quality.png",
+  plot = p_combined,
+  width = 18,
+  height = 20,
+  units = "cm",
+  dpi = 300
+)
+
 ################################################################################
 ############################### Quality Control ################################
 ############################ Pearson Correlation ###############################
 ################################################################################
 
+message("Calculating the Correlation of Pulse Rate and Peak Envelope...\n")
+
 # pulse rates of each sample
-pulse_counts <- read.table("~/Dokumente/coral_sounds/leon_tables/pulse_rate.tsv", 
+pulse_counts <- read.table("../results/pulse_rate.tsv", 
                            sep = "\t", header = T)
 
 # Correlation of pulse rate and mean peak envelope 
@@ -193,13 +236,18 @@ mean_env_df <- data.frame("frag_day" = names(mean_env),
                           "mean_env" = unname(mean_env))
 
 pulse_env_counts <- merge(pulse_counts, mean_env_df, by = "frag_day")
-cor(pulse_env_counts$pulse_rate, pulse_env_counts$mean_env,method = "pearson")
-cor.test(pulse_env_counts$pulse_rate, pulse_env_counts$mean_env)
+cor_test <- cor.test(pulse_env_counts$pulse_rate, pulse_env_counts$mean_env)
 
+print(cor_test)
+message("Wrote correlation test to ../results/correlation_test.txt\n")
+
+capture.output(print(cor_test), file = "../results/correlation_test.txt")
+
+message("Creating Correlation Plot...\n")
 # correlation plot
-ggplot(pulse_env_counts, aes(x = pulse_rate, y = mean_env)) +
-  geom_point() +
-  geom_smooth() +
+p_corr <- ggplot(pulse_env_counts, aes(x = pulse_rate, y = mean_env)) +
+  geom_point(na.rm = T) +
+  geom_smooth(formula = y ~ x , method = "loess", na.rm = T) +
   theme_classic() +
   xlab("Pulse Rate [h⁻¹]") +
   ylab("Mean Peak Envelope [V]") + 
@@ -207,4 +255,15 @@ ggplot(pulse_env_counts, aes(x = pulse_rate, y = mean_env)) +
                      breaks = seq(0, 0.006, 0.001)) +
   scale_x_continuous(limits = c(0, 15),
                      breaks = seq(0, 15, 1)) 
-  
+
+
+ggsave(
+  filename = "../results/quality_correlation_plot.png",
+  plot = p_corr,
+  width = 18,
+  height = 20,
+  units = "cm",
+  dpi = 300
+)  
+
+message("Finished!")

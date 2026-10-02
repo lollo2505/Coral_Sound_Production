@@ -8,13 +8,17 @@ library(ggtext)
 library(patchwork)
 
 ############################ Read in Data ######################################
-pulse_counts <- read.table("~/Dokumente/coral_sounds/leon_tables/pulse_rate.tsv", 
+message("Preparing the data...\n")
+
+pulse_counts <- read.table("../results/pulse_rate.tsv", 
                            sep = "\t", header = T)
 
 ########### Pulse Rate of each Sample Type split for Day and Night #############
 pulse_counts["conditions"] <- ifelse(pulse_counts$trial <= 7,"day", "night")
 pulse_counts["cond_comb"] <- paste0(pulse_counts$sample_type, "_", pulse_counts$conditions)
 
+
+message("Creating Pulse Rate Plots...\n")
 # dark and light conditions merged
 p_merged_cond <- ggplot(pulse_counts, 
                         aes(sample_type, pulse_rate, fill = cond_comb)) + 
@@ -53,10 +57,9 @@ p_merged_cond <- ggplot(pulse_counts,
   ylab("Pulse Rate [h⁻¹]") +
   xlab("")
 
-p_merged_cond
 
 ggsave(
-  filename = "~/Dokumente/coral_sounds/leon_plots/pulse_rate/boxplot_merged_condition.png",
+  filename = "../results/boxplot_merged_condition.png",
   plot = p_merged_cond,
   width = 18,
   height = 10,
@@ -68,8 +71,8 @@ ggsave(
 pulse_rate_day <- pulse_counts[pulse_counts$conditions == "day", ]
 pulse_rate_night <- pulse_counts[pulse_counts$conditions == "night", ]
 
-write.table(pulse_rate_day, "~/Dokumente/coral_sounds/leon_tables/pulse_rate_day.tsv", sep = "\t", row.names =F)
-write.table(pulse_rate_night, "~/Dokumente/coral_sounds/leon_tables/pulse_rate_night.tsv", sep = "\t", row.names =F)
+#write.table(pulse_rate_day, "~/Dokumente/coral_sounds/leon_tables/pulse_rate_day.tsv", sep = "\t", row.names =F)
+#write.table(pulse_rate_night, "~/Dokumente/coral_sounds/leon_tables/pulse_rate_night.tsv", sep = "\t", row.names =F)
 
 ######### Pulse Rate of each Sample X Colony split for Day and Night ###########
 
@@ -129,10 +132,12 @@ p_rate_night <- plot_rate_cond(pulse_rate_night) +
 p_combined <- p_rate_day / p_rate_night
 
 ggsave(
-  filename = "~/Dokumente/coral_sounds/leon_plots/pulse_rate/boxplot_condition_each.png",
+  filename = "../results/boxplot_each_cond.png",
   plot = p_combined,
   width = 18,
   height = 20,
   units = "cm",
   dpi = 300
 )
+
+message("Finished!")
