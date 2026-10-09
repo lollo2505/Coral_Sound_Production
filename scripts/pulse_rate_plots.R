@@ -6,6 +6,8 @@
 library(ggplot2)
 library(ggtext)
 library(patchwork)
+suppressPackageStartupMessages(library(tidyverse))
+library(tidyverse)
 
 ############################ Read in Data ######################################
 message("Preparing the data...\n")
@@ -19,19 +21,35 @@ pulse_counts["cond_comb"] <- paste0(pulse_counts$sample_type, "_", pulse_counts$
 
 
 message("Creating Pulse Rate Plots...\n")
+
+# prepare cld 
+cld_df <- read.table("~/Coral_Sound_Production/results/cld_table.tsv", 
+                     sep = "\t", header = T)
+
+label_df <- cld_df %>%
+  mutate(.group = trimws(.group)) %>%
+  left_join(
+    pulse_counts %>%
+      group_by(sample_type) %>%
+      summarise(y_pos = 15),
+    by = "sample_type")
+
+
+
 # dark and light conditions merged
-p_merged_cond <- ggplot(pulse_counts, 
-                        aes(sample_type, pulse_rate, fill = cond_comb)) + 
-  geom_boxplot(position = position_dodge(width = 0.75), 
-               outliers = F) +
-  geom_jitter(aes(fill = as.factor(cond_comb)), 
-              color = "black", 
-              shape =21,
-              position = position_jitterdodge(jitter.width = 0, 
-                                              dodge.width = 0.75)) +
+p_merged_cond <- ggplot(pulse_counts, aes(sample_type, pulse_rate, fill =cond_comb)) + 
+  geom_boxplot(position = position_dodge(width = 0.75), outliers = F) +
+  geom_jitter(aes(fill = as.factor(cond_comb)), color = "black", shape =21,
+              position = position_jitterdodge(
+                jitter.width = 0,
+                dodge.width = 0.75
+              )) +
   theme_classic() +
   theme(legend.position = "none", 
-        axis.text.x = element_markdown(angle = 0, hjust = 0.5, size = 11), 
+        axis.text.x = ggtext::element_markdown(
+          angle = 0,
+          hjust = 0.5, 
+          size = 11), 
         axis.title.y = element_text(size = 11)) + 
   scale_fill_manual(values = c(
     "blank_day" = "#4E79A7", 
@@ -48,14 +66,17 @@ p_merged_cond <- ggplot(pulse_counts,
     labels = c(
       "blank" =   "Blank  ",
       "control" = "Dead   ",
-      "dunca" = "<i>D. axifuga<i/>",
+      "dunca" = "<i>D. axifuga</i>",
       "stylo" = "<i>S. pistillata</i>",
       "xenia" = "<i>X. umbellata</i>")
   ) +
   scale_y_continuous(limits = c(0, 15),
                      breaks = seq(0, 15, 1)) +
   ylab("Pulse Rate [h⁻¹]") +
-  xlab("")
+  xlab("") +
+  geom_text(data = label_df,
+            aes(x = sample_type, y = y_pos, label = .group),
+            inherit.aes = FALSE, size = 5)
 
 
 ggsave(

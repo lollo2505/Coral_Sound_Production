@@ -1,0 +1,336 @@
+---
+title: "Coral Sound Production: Regression"
+author: "Leon-Louis Lohle"
+date: "2026-10-09"
+output: pdf_document
+---
+
+# Libraries
+```{r, message = F}
+library(car)
+library(lme4)
+library(lmerTest)
+library(glmmTMB)
+library(tweedie)
+library(DHARMa)
+library(emmeans)
+library(multcomp)
+```
+
+
+# Data preparation
+Read in Pulse Rates
+```{r}
+pulse_rate <- read.table("~/Coral_Sound_Production/results/pulse_rate.tsv", 
+                         sep = "\t", header = T, stringsAsFactors = T)
+```
+
+Add Condition Column
+```{r}
+pulse_rate["condition"] <- ifelse(pulse_rate$trial %in% c(1,2,3,4,5,6,7), "day", "night")
+```
+
+Change to Factor Variables
+```{r}
+pulse_rate$sample_type <- as.factor(pulse_rate$sample_type)
+pulse_rate$condition <- as.factor(pulse_rate$condition)
+pulse_rate$fragmentID <- as.factor(pulse_rate$fragmentID)
+```
+
+\newpage
+* frag_day &rarr; Sample Type X Colony/Genotype X Trial
+* count &rarr; Aligned Audio Pulse Counts per Sample
+* diff &rarr; Recording Length in Seconds
+* **pulse_rate** &rarr; Pulse Rate per Hour
+* **sample_type** &rarr; Coral Species, Blank or Dead Control
+* genotype &rarr; no Genotype for Control or A, B & C for Corals
+* trial &rarr; Recording Day (1-14)
+* **fragmentID** &rarr; Sample Type X Colony/Genotype
+* **condition** &rarr; Day or Night
+
+```{r, echo = F}
+knitr::kable(head(pulse_rate[order(pulse_rate$trial),], 10))
+```
+
+# Mixed Linear Regression: sample type and condition and random fragmentID
+## Model Design
+We decided to model our pulse rate data using mixed linear models, as we assumed 
+that the fragment ID represents a random effect. Since all colonies or fragments 
+of each coral were used repeatedly, this is not an independent sample. The colonies 
+may vary in size or behave differently after disinfection. We decided to model the
+sample type and day/night conditions to examine whether there are significant changes
+in pulse rate between sample types or between daylight conditions.
+
+\newpage
+```{r}
+lme1 <- lmer(pulse_rate ~ sample_type + condition + (1|fragmentID), data = pulse_rate)
+summary(lme1)
+```
+
+Based on this linear model, it appears that there is no significant difference 
+in pulse rate between the sample types or conditions; however, we must first check 
+the normality of the residuals and the homogeneity of the variances.
+
+\newpage
+
+## Normality
+
+### Shapiro-Wilk Test
+
+```{r}
+shapiro.test(residuals(lme1))
+```
+
+The Shapiro-Wilk test is significant, suggesting that the residuals are not
+normally distributed around the model fit. Let's check the distribution using 
+histograms: 
+
+### Residual Histogram
+
+```{r}
+hist(residuals(lme1), breaks = 6)
+```
+
+The distribution seems to be right-skewed. 
+
+### QQ-Plot
+
+```{r}
+qqnorm(residuals(lme1))
+qqline(residuals(lme1))
+```
+
+The QQ plot has a tail at the end of the line, indicating skewness. Next we look
+at homogeneity of variance: 
+
+\newpage
+
+## Homogeneity of Variance
+### Levene's Test
+
+We decided to use the Levene test to check the variances. Since we are modeling 
+the sample type and the state, the variances for both groups should be equal:
+
+```{r}
+leveneTest(pulse_rate ~ sample_type, data = pulse_rate)
+```
+
+```{r}
+leveneTest(pulse_rate ~ condition, data = pulse_rate)
+```
+
+```{r}
+leveneTest(pulse_rate ~ sample_type * condition, data = pulse_rate)
+```
+
+The test for the sample type and the interaction between sample type and condition
+is significant, but the condition itself is not. Let's take a look at the residual 
+plot:
+
+\newpage
+
+### Residual vs Fitted Plot
+
+```{r}
+plot(lme1, which = 1)
+```
+
+The deviations are concentrated mainly at the beginning of the graph and do not 
+appear to be entirely random.
+
+\newpage
+
+# Mixed Linear Regression: sample type and condition plus interaction and random fragmentID
+## Model Design
+
+We didn't expect a more complex model to be better but we added interaction between
+sample type and condition to compare with the first model but it doesn't seem to 
+add more information. 
+
+```{r}
+lme2 <- lmer(pulse_rate ~ sample_type * condition + (1|fragmentID), data = pulse_rate)
+summary(lme2)
+```
+
+## Normality
+
+### Shapiro-Wilk Test
+
+```{r}
+shapiro.test(residuals(lme2))
+```
+
+\newpage
+
+### Residual Histogram
+
+```{r}
+hist(residuals(lme2), breaks = 6)
+```
+
+\newpage
+
+### QQ-Plot
+
+```{r}
+qqnorm(residuals(lme2))
+qqline(residuals(lme2))
+```
+
+\newpage
+
+## Homogeneity of Variance
+### Residual vs Fitted Plot
+
+```{r}
+plot(lme2, which = 1)
+```
+
+# No significant change between lme1 and lme2
+
+```{r}
+lme1_ml <- lmer(pulse_rate ~ sample_type + condition +(1 | fragmentID), data = pulse_rate, REML = F)
+lme2_ml <- lmer(pulse_rate ~ sample_type * condition+(1 | fragmentID), data = pulse_rate, REML = F)
+
+anova(lme1_ml, lme2_ml)
+```
+
+When using a more complex model, no significant change can be observed. Next, we 
+transform the model's pulse rate trying to eliminate the skew:
+
+# Mixed Linear Regression: sample type and condition and random fragmentID but square root pulse rate
+## Model Design
+
+```{r}
+lme3 <- lmer(sqrt(pulse_rate) ~ sample_type + condition + (1|fragmentID), data = pulse_rate)
+summary(lme3)
+```
+
+\newpage
+
+## Normality
+
+### Shapiro-Wilk Test
+
+```{r}
+shapiro.test(residuals(lme3))
+```
+
+### Residual Histogram
+
+```{r}
+hist(residuals(lme3), breaks = 6)
+```
+
+\newpage
+
+### QQ-Plot
+
+```{r}
+qqnorm(residuals(lme3))
+qqline(residuals(lme3))
+```
+
+\newpage
+
+## Homogeneity of Variance
+### Residual vs Fitted Plot
+
+```{r}
+plot(lme3, which = 1)
+```
+
+Dunca now appears to be a promising candidate, and the REML criterion was lower 
+than for the other models. However, homogeneity of variance and normal distribution 
+are not satisfied. We have decided to proceed with generalized mixed models using 
+the Tweedie approach for our data. The Tweedie approach has several advantages:
+
+* It models a right-skewed distribution of the residuals
+* It can handle zero counts
+* It works with our semi-continuous data
+
+\newpage
+
+# Tweedie Mixed Linear Model: Modelling Right-skewed data
+
+## Model Design
+
+```{r}
+tweedie1 <- glmmTMB(
+  pulse_rate ~ sample_type + condition + (1 | fragmentID),
+  family = tweedie(link = "log"),
+  data   = pulse_rate
+)
+summary(tweedie1)
+```
+
+*Duncanopsammia axifuga* and *Xenia umbellata* appear to exhibit significant 
+changes in pulse rate compared to the blind control. The time condition does 
+not appear to have any effect on the overall pulse rate. Since we are not using 
+a linear model, we cannot use normal QQ plots or residual plots to verify the 
+assumptions. Therefore, we chose the **DHARMa** package to assess the quality of 
+the generalized linear model.
+
+\newpage
+
+### QQ-Plot & Residulals vs Fitted Plot
+
+```{r, fig.height= 8, fig.width=12}
+res <- simulateResiduals(fittedModel = tweedie1, n = 1000)
+
+plot(res)
+```
+
+There is no significant loss of quality. This means that our regression model
+appears to be valid. Nevertheless, we would like to compare the interactions 
+between day and night as well as the different types of samples: 
+
+\newpage
+
+```{r}
+tweedie2 <- glmmTMB(
+  pulse_rate ~ sample_type * condition + (1 | fragmentID),
+  family = tweedie(link = "log"),
+  data   = pulse_rate
+)
+summary(tweedie2)
+```
+
+```{r}
+anova(tweedie1, tweedie2)
+```
+
+The model with interaction does not appear to be a better model. It seems that
+there is no effect of day and night conditions. Next, we would like to perform 
+pairwise comparisons between the sample types for a specific condition. We have 
+decided to use the *Bonferroni* method to correct the p-value for multiple tests:
+
+```{r}
+posthoc <- emmeans(tweedie1, specs = pairwise ~ sample_type, type = "response")
+posthoc_summary <- summary(posthoc, adjust = "bonferroni")
+```
+
+```{r}
+posthoc_summary$contrasts["reverse_ratio"] <- (1/ posthoc_summary$contrasts[,"ratio"])
+posthoc_summary$contrasts
+```
+
+Both *Duncanopsammia axifuga* and *Xenia umbellata* appear to have higher pulse 
+rates than both control samples—these are between 5.9 and 3.7 times the control 
+values. There also appears to be a difference between *D. axifuga* and 
+*Stylophora pistillata*, with the pulse rate in *D. axifuga* being 2.9 times 
+higher. *X. umbellata* exhibits higher pulse rates than *S. pistillata*, but this 
+difference is not significant.
+
+```{r}
+cld_df <- as.data.frame(cld(posthoc, adjust  = "bonferroni",
+              Letters = letters,
+              alpha   = 0.05))
+write.table(cld_df, file = "~/Coral_Sound_Production/results/cld_table.tsv", 
+            sep = "\t", row.names = F)
+```
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
