@@ -1,5 +1,5 @@
 input:
-  indir: "/media/leon/5dd68cc4-e2e6-4af4-af45-a8714e8220bc/Day6/sync/st2_xenia_a_light.wav" # path to wav file
+  indir: "/media/leon/5dd68cc4-e2e6-4af4-af45-a8714e8220bc/Day6/sync/" # path to wav file
   sr: 192000 # Sample Rate of file
   trigger: 0.0005 # Amplitude value to define a possible pulse
   reset: 0.0004 # Amplitude value to define the end of a pulse#
@@ -9,4 +9,4 @@ input:
   trial: 6 # day of the recording
 
 output:
-  outdir: "/media/leon/5dd68cc4-e2e6-4af4-af45-a8714e8220bc/Day6/pulses/"
+  outdir: "/media/leon/5dd68cc4-e2e6-4af4-af45-a8714e8220bc/test/day6/"

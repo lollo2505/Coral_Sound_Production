@@ -4,6 +4,7 @@ import soundfile as sf # read in sound data
 import pandas as pd # data frames
 from scipy.signal import hilbert
 import numpy as np
+import time
 
 def hilbert_smooth(data: np.ndarray, window: int):
     """
@@ -156,6 +157,7 @@ def pulse_df(file: str, sr:int, start:float, stop:int, trigger:float, reset:floa
 
         # skip last 5 minutes
         while f.tell() < f.frames - sr * stop:
+            time_start = time.perf_counter()
 
             # read in current segment
             current_seg = f.read(segment_samples)
@@ -189,5 +191,9 @@ def pulse_df(file: str, sr:int, start:float, stop:int, trigger:float, reset:floa
             # append segment values to list and store a new column with the current segment number
             list_segments.append(current_pulse)
             segment = segment + 1
+
+            time_end = time.perf_counter()
+
+            print(f"Pulse detection in segment {segment}: {time_end - time_start:.8f} seconds\n")            
     df = pd.concat(list_segments, ignore_index=True)
     return(df)

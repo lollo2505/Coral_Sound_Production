@@ -3,6 +3,7 @@ import yaml # config files
 from pathlib import Path # Path Search
 import pulse_detection as pulse
 import pandas as pd # data frames
+import time
 
 # Command line arguments  
 parser = argparse.ArgumentParser()
@@ -60,7 +61,8 @@ for i in range(len(files)):
 # pulse detection results in dictionary per soundfile key (only base name)
 df_dict = {}
 for i in range(len(files)):
-    print(f"Current File: {files[i].parts[-1]} of {files[0].parts[-3]}")
+    time_start = time.perf_counter()
+    print(f"Current File: {files[i].parts[-1]} of {files[0].parts[-3]}\n")
     df = pulse.pulse_df(file = files[i], 
                   sr = config["input"]["sr"], 
                   start=starts[i], 
@@ -71,6 +73,8 @@ for i in range(len(files)):
                   hilbert_ws = config["input"]["hilbert_ws"], 
                   filter_cut = config["input"]["cutoff"])
     df_dict[files[i].parts[-1]] = df
+    time_end = time.perf_counter()
+    print(f"Pulse detection in {files[i].parts[-1]}: {time_end - time_start:.8f} seconds\n")
 
 # store pulse data frames of each sample in output directory
 for key, item in df_dict.items():
