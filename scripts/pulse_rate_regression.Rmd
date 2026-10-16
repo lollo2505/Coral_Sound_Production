@@ -312,8 +312,15 @@ posthoc_summary <- summary(posthoc, adjust = "bonferroni")
 
 ```{r}
 posthoc_summary$contrasts["reverse_ratio"] <- (1/ posthoc_summary$contrasts[,"ratio"])
-posthoc_summary$contrasts
+write.table(as.data.frame(posthoc_summary$contrasts), 
+            "~/Coral_Sound_Production/results/emmeans_posthoc.tsv", 
+            sep = "\t", row.names = F)
 ```
+
+```{r}
+posthoc_summary$contrasts[posthoc_summary$contrasts$p.value < 0.05,]
+```
+
 
 Both *Duncanopsammia axifuga* and *Xenia umbellata* appear to have higher pulse 
 rates than both control samples—these are between 5.9 and 3.7 times the control 
