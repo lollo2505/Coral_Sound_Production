@@ -175,7 +175,7 @@ coral_aov <- function(df, coral){
   coral_df <- df[df$sample_type == coral, ]
   
   coral_anova <- aov(data = coral_df, 
-                     formula = pulse_rate ~ genotype)
+                     formula = sqrt(pulse_rate) ~ genotype)
   
   summary_aov <- summary(coral_anova)
   
@@ -205,12 +205,6 @@ for(i in c("dunca", "stylo", "xenia")){
                    file = paste0("../results/", i, "_tukey.txt"))
   }
 }
-
-print(cor_test)
-message("Wrote correlation test to ../results/correlation_test.txt\n")
-
-capture.output(print(cor_test), file = "../results/correlation_test.txt")
-
 
 message("Finished!")
 
