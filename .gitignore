@@ -6,6 +6,7 @@ venv/
 AudioSignalProcessingForML/
 data/blank_snippets/
 *.ipynb
+!scripts/spectral_analysis.ipynb
 .vscode/
 *.wav
 tmp/
