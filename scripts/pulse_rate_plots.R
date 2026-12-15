@@ -112,8 +112,10 @@ plot_rate_cond <- function(df){
     theme(legend.position = "none", 
           axis.text.x = element_markdown(angle = 0, 
                                          hjust = 0.5, 
-                                         size = 11), 
-          axis.title.y = element_text(size = 11)) + 
+                                         size = 12), 
+          axis.title.x = element_text(size = 12), 
+          axis.title.y = element_text(size = 12), 
+          axis.text.y = element_text(size = 12)) + 
     scale_fill_manual(values = c(
       "blank" = "#4E79A7",
       "control" = "#59A14F",
@@ -130,12 +132,12 @@ plot_rate_cond <- function(df){
       labels = c(
         "blank" =   "Blank  ",
         "control" = "Dead   ",
-        "dunca" = "<i>D. axifuga<i/>",
+        "dunca" = "<i>D. axifuga</i>",
         "stylo" = "<i>S. pistillata</i>",
         "xenia" = "<i>X. umbellata</i>")
     ) + 
     ylab("Pulse Rate [h⁻¹]") +
-    xlab("")
+    xlab("") 
   
   return(p)
 }
@@ -150,7 +152,9 @@ p_rate_night <- plot_rate_cond(pulse_rate_night) +
   scale_y_continuous(limits = c(0, 9),
                      breaks = seq(0, 9, 1))
 
-p_combined <- p_rate_day / p_rate_night
+p_combined <- 
+  (p_rate_day + labs(title = "Day")) /
+  (p_rate_night + labs(title = "Night"))
 
 ggsave(
   filename = "../results/boxplot_each_cond.png",
@@ -161,4 +165,141 @@ ggsave(
   dpi = 300
 )
 
+
+################################## Anova #######################################
+
+message("Calculation of the ANOVA for the colonies of each coral...\n")
+
+coral_aov <- function(df, coral){
+  result_list <- list()
+  coral_df <- df[df$sample_type == coral, ]
+  
+  coral_anova <- aov(data = coral_df, 
+                     formula = sqrt(pulse_rate) ~ genotype)
+  
+  summary_aov <- summary(coral_anova)
+  
+  if(summary_aov[[1]]$`Pr(>F)`[1] < 0.05){
+    coral_tukey <- TukeyHSD(coral_anova)
+    result_list[1] <- summary_aov
+    result_list[2] <- coral_tukey
+    
+    return(result_list)
+  } else {
+    return(summary_aov)
+  }
+}
+
+for(i in c("dunca", "stylo", "xenia")){
+  message(paste0(i, "\n"))
+  result <- coral_aov(pulse_counts, i)
+  print(result[[1]])
+  message(paste0("Wrote ANOVA to ",  "../results/", i, "_anova.txt"))
+  capture.output(print(result[[1]]), 
+                 file = paste0("../results/", i, "_anova.txt"))
+  
+  if(length(result) == 2){
+    print(result[[2]])
+    message(paste0("Wrote ANOVA to ",  "../results/", i, "_tukey.txt"))
+    capture.output(print(result[[2]]), 
+                   file = paste0("../results/", i, "_tukey.txt"))
+  }
+}
+
 message("Finished!")
+
+
+################### new plot for raw pulse counts not pulse rate ###############
+
+# raw_counts <- read.table("~/Coral_Sound_Production/results/raw_pulse_counts.tsv", sep = "\t", header = T)
+# raw_counts["fragmentID"] <- paste0(raw_counts$sample_type,"_",raw_counts$genotype)
+# raw_counts["fragmentID"] <- replace(raw_counts$fragmentID, raw_counts$fragmentID == "blank_no genotype", "blank")
+# raw_counts["fragmentID"] <- replace(raw_counts$fragmentID, raw_counts$fragmentID == "control_no genotype", "control")
+# 
+# raw_counts_st1 <- raw_counts[raw_counts$st == 1, ]
+# raw_counts_st2 <- raw_counts[raw_counts$st == 2, ]
+# 
+# p_raw_st1 <- ggplot(raw_counts_st1, aes(sample_type, Count, fill = fragmentID)) + 
+#    geom_boxplot(position = position_dodge(width = 0.75), outliers = F) + 
+#    theme_classic() +
+#   theme(legend.position = "none",
+#         axis.text.x = element_markdown(angle = 0,
+#                                        hjust = 0.5,
+#                                        size = 12),
+#         axis.title.x = element_text(size = 12),
+#         axis.title.y = element_text(size = 12), 
+#         axis.text.y = element_text(size = 12)) +
+#   scale_fill_manual(values = c(
+#     "blank" = "#4E79A7",
+#     "control" = "#59A14F",
+#     "dunca_a" = "#F28E2B",
+#     "dunca_b" = "#F28E2B",
+#     "dunca_c" = "#F28E2B",
+#     "stylo_a" = "#B07AA1",
+#     "stylo_b" = "#B07AA1",
+#     "stylo_c" = "#B07AA1",
+#     "xenia_a" = "#76B7B2",
+#     "xenia_b" = "#76B7B2",
+#     "xenia_c" = "#76B7B2")) +
+#   scale_x_discrete(
+#     labels = c(
+#       "blank" =   "Blank  ",
+#       "control" = "Dead   ",
+#       "dunca" = "<i>D. axifuga<i/>",
+#       "stylo" = "<i>S. pistillata</i>",
+#       "xenia" = "<i>X. umbellata</i>")
+#   ) +
+#   scale_y_continuous(
+#     breaks = seq(0, 650, by = 50)
+#   )+
+#   ylab("Pulse Counts") +
+#   xlab("")
+# 
+# p_raw_st2 <- ggplot(raw_counts_st2, aes(sample_type, Count, fill = fragmentID)) + 
+#   geom_boxplot(position = position_dodge(width = 0.75), outliers = F) + 
+#   theme_classic() +
+#   theme(legend.position = "none",
+#         axis.text.x = element_markdown(angle = 0,
+#                                        hjust = 0.5,
+#                                        size = 12),
+#         axis.title.x = element_text(size = 12),
+#         axis.title.y = element_text(size = 12), 
+#         axis.text.y = element_text(size = 12)) +
+#   scale_fill_manual(values = c(
+#     "blank" = "#4E79A7",
+#     "control" = "#59A14F",
+#     "dunca_a" = "#F28E2B",
+#     "dunca_b" = "#F28E2B",
+#     "dunca_c" = "#F28E2B",
+#     "stylo_a" = "#B07AA1",
+#     "stylo_b" = "#B07AA1",
+#     "stylo_c" = "#B07AA1",
+#     "xenia_a" = "#76B7B2",
+#     "xenia_b" = "#76B7B2",
+#     "xenia_c" = "#76B7B2")) +
+#   scale_x_discrete(
+#     labels = c(
+#       "blank" =   "Blank  ",
+#       "control" = "Dead   ",
+#       "dunca" = "<i>D. axifuga<i/>",
+#       "stylo" = "<i>S. pistillata</i>",
+#       "xenia" = "<i>X. umbellata</i>")
+#   ) +
+#   scale_y_continuous(
+#     breaks = seq(0, 130, by = 10)
+#   )+
+#   ylab("Pulse Counts") +
+#   xlab("")
+# 
+# 
+# 
+# p_combined <- 
+#   (p_raw_st1 + labs(title = "SoundTrap 1")) /
+#   (p_raw_st2 + labs(title = "SoundTrap 2"))
+# p_combined
+# 
+# sum(raw_counts$Count)
+# 
+# sum(raw_counts_st1$Count)
+# 
+# sum(raw_counts_st2$Count)

@@ -58,7 +58,9 @@ p_xenia <- ggplot(pulses_merged_xenia, aes(fragmentID, peak_env, fill = as.facto
   theme_classic() +
   theme(axis.text.x = ggtext::element_markdown(angle = 0,
                                                hjust = 0.5, 
-                                               size = 11)) +
+                                               size = 12), 
+        axis.text.y = element_text(size = 12), 
+        axis.title.x = element_text(size = 12)) +
   ylab("Peak Envelope [V]") +
   xlab("") +
   labs(fill = "SoundTrap" ) + 
@@ -88,10 +90,14 @@ p_xenia_b <- ggplot(xenia_b, aes(as.factor(trial), peak_env, fill = as.factor(st
   scale_y_continuous(limits = c(0.0005, 0.004),
                      breaks = seq(0.0005, 0.004, 0.0005)) +
   scale_fill_manual(values = c("1" = "#76B7B2", "2" = "#DCEFED")) +
-  scale_color_manual(values = c("1" = "#76B7B2", "2" = "#DCEFED"), guide = "none")
+  scale_color_manual(values = c("1" = "#76B7B2", "2" = "#DCEFED"), guide = "none") +
+  theme(plot.title = ggtext::element_markdown(), 
+        axis.text = element_text(size = 12), 
+        #axis.text.y = element_text(size = 12),
+        axis.title = element_text(size = 12))
 
 
-p_combined <- p_xenia / p_xenia_b + plot_layout(guides = "collect")
+p_combined <- p_xenia / (p_xenia_b + labs(title = "<i>X. umbellata</i> B")) + plot_layout(guides = "collect")
 
 
 ggsave(
@@ -124,7 +130,9 @@ p_dunca <- ggplot(pulses_merged_dunca, aes(fragmentID, peak_env, fill = as.facto
   theme_classic() +
   theme(axis.text.x = ggtext::element_markdown(angle = 0,
                                                hjust = 0.5, 
-                                               size = 11)) +
+                                               size = 12), 
+        axis.title.y = element_text(size = 12), 
+        axis.text.y = element_text(size = 12)) +
   ylab("Peak Envelope [V]") +
   xlab("") +
   labs(fill = "SoundTrap" ) + 
@@ -132,8 +140,8 @@ p_dunca <- ggplot(pulses_merged_dunca, aes(fragmentID, peak_env, fill = as.facto
     "1" = "#F28E2B", 
     "2" = "#F9DDBD"
   )) +
-  scale_y_continuous(limits = c(0.0005, 0.0500),
-                     breaks = seq(0.0005, 0.0500, 0.005))
+  scale_y_continuous(limits = c(0.0005, 0.0506),
+                     breaks = seq(0.0005, 0.0506, 0.005))
 
 ########### Peak Envelope of Dunca A during the Night of each Trial ############
 dunca_a <- pulses_merged_dunca[pulses_merged_dunca$fragmentID == "dunca a", ]
@@ -152,9 +160,13 @@ p_dunca_a <- ggplot(dunca_a, aes(as.factor(trial), peak_env, fill = as.factor(st
   scale_y_continuous(limits = c(0.0005, 0.0170),
                      breaks = seq(0.0005, 0.0170, 0.0015)) +
   scale_fill_manual(values = c("1" = "#F28E2B", "2" = "#F9DDBD")) +
-  scale_color_manual(values = c("1" = "#F28E2B", "2" = "#F9DDBD"), guide = "none")
+  scale_color_manual(values = c("1" = "#F28E2B", "2" = "#F9DDBD"), guide = "none") +
+  theme(plot.title = ggtext::element_markdown(), 
+        axis.text.x = element_text(size = 12), 
+        axis.text.y = element_text(size = 12),
+        axis.title = element_text(size = 12))
 
-p_combined <- p_dunca / p_dunca_a + plot_layout(guides = "collect")
+p_combined <- p_dunca / (p_dunca_a + labs(title = "<i>D. axifuga</i> A")) + plot_layout(guides = "collect")
 
 ggsave(
   filename = "../results/boxplot_dunca_quality.png",
